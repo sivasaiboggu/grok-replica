@@ -77,10 +77,10 @@ describe('layout guards', () => {
     const ids = [
       'sidebar', 'scrim', 'menuBtn', 'closeSidebarBtn', 'wordmark',
       'newChatBtn', 'searchInput', 'chatList', 'settingsBtn', 'themeBtn',
-      'themeBtnLabel', 'keyState', 'modelSelect', 'copyChatBtn',
+      'themeBtnLabel', 'keyState', 'modelLabel', 'copyChatBtn',
       'chatScroll', 'chatRoot', 'composerInput', 'sendBtn', 'stopBtn',
       'settingsModal', 'apiKeyInput', 'toggleKeyVisibility',
-      'settingsModelSelect', 'saveSettingsBtn', 'clearDataBtn', 'toast',
+      'saveSettingsBtn', 'clearDataBtn', 'toast',
     ];
     for (const id of ids) {
       assert.ok(html.includes(`id="${id}"`), `missing element #${id}`);
@@ -97,19 +97,16 @@ describe('layout guards', () => {
     assert.deepEqual(scripts, ['src/app.js']);
   });
 
-  it('offers only real models in both pickers, with the default first', () => {
-    // The topbar picker and the Settings picker must list exactly the
-    // models the client accepts, or a saved model would have no option
-    // and the select would silently show the wrong one.
-    const valid = new Set(MODELS.map((m) => m.id));
-    for (const selectId of ['modelSelect', 'settingsModelSelect']) {
-      const select = html.match(new RegExp(`<select[^>]*id="${selectId}"[^>]*>([\\s\\S]*?)</select>`))?.[1];
-      assert.ok(select, `missing select #${selectId}`);
-      const values = [...select.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
-      assert.ok(values.length > 0, `no options in #${selectId}`);
-      for (const v of values) assert.ok(valid.has(v), `unknown model in #${selectId}: ${v}`);
-      assert.equal(values[0], MODELS[0].id, `default model is not first in #${selectId}`);
-    }
+  it('shows the one live model as a label, not a picker of dead models', () => {
+    // Only one model is live, so a picker would offer a choice that
+    // does not exist. The topbar and Settings both name it plainly.
+    assert.ok(html.includes('id="modelLabel"'), 'model label missing');
+    assert.ok(html.includes('Gemini 3.8 Flash'), 'model label does not name the live model');
+    assert.ok(!html.includes('id="modelSelect"'), 'dead model picker still in the page');
+    assert.ok(!html.includes('id="settingsModelSelect"'), 'dead settings model picker still in the page');
+    assert.ok(!/gemini-2\.5|gemini-2\.0/.test(html), 'retired model name still in the page');
+    assert.equal(MODELS.length, 1, 'more than one model offered');
+    assert.equal(MODELS[0].id, 'gemini-3.8-flash');
   });
 
   it('does not promise the Share button copies a link', () => {
