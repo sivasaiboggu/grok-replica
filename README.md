@@ -1,6 +1,6 @@
 # Grok Replica
 
-A study clone of a Grok-style chat app. Dark, minimal, fast — pure black
+A study clone of a Grok-style chat app. Dark, minimal, fast - pure black
 canvas, hairline rules, one centered column. It is **not Grok and not xAI**,
 and it says so on every screen.
 
@@ -42,11 +42,10 @@ That is the only thing needed. No account, no server, no payment.
 - **Sidebar history**: new chat, rename (inline), delete (two-step
   confirm), search across titles and message text. Everything persists
   in localStorage.
-- **Model picker**: Gemini 3.8 Flash (default, Google's latest Flash —
-  released 2 Sep 2026), Gemini 2.5 Flash, Gemini 2.0 Flash,
-  Gemini 2.5 Pro. If a model is unavailable for your key, or the key is
-  wrong, or quota is hit, the app shows Google's real error in plain
-  words — it never invents an answer.
+- **Model**: Gemini 3.8 Flash - Google's current Flash model, and the
+  only one offered. If the model is unavailable for your key, or the key
+  is wrong, or quota is hit, the app shows Google's real error in plain
+  words - it never invents an answer.
 - **Keyboard**: `Ctrl/⌘ K` new chat, `Enter` send, `Shift+Enter` newline,
   `Esc` closes Settings / stops a reply / closes the mobile sidebar.
 - **Dark first, light mode too**, same quality both ways. Mobile drawer
@@ -75,21 +74,21 @@ That is the only thing needed. No account, no server, no payment.
 npm test
 ```
 
-**67 tests, 67 pass, 0 fail** — markdown (escaping, code blocks, lists,
+**68 tests, 68 pass, 0 fail** - markdown (escaping, code blocks, lists,
 links), store (CRUD, search, persistence round-trip, corrupt storage,
 default model), Gemini client (SSE parsing incl. split chunks, error mapping
 for wrong key / missing model / rate limit, abort, no-key refusal, model
 list), copy guard (no emoji, no banned marketing words, affiliation
 disclaimer present), layout guards (viewport, no 100vw, mobile breakpoint,
 all wired ids, chat column applied to #chatRoot, code blocks capped to the
-column with an internally scrolling pre, both model pickers list only real
-models with the default first, Share button says what it copies).
+column with an internally scrolling pre, the model label names the one
+live model, Share button says what it copies).
 
-Two real bugs were found and fixed during verification:
+Three real bugs were found and fixed during verification:
 
-1. The stop button showed while idle — the `.composer-stop` CSS
+1. The stop button showed while idle - the `.composer-stop` CSS
    `display: inline-flex` overrode the `hidden` attribute.
-2. The sidebar close button showed on desktop — it is now mobile-only.
+2. The sidebar close button showed on desktop - it is now mobile-only.
 3. The faint grey (`--faint`) was below WCAG AA for text in both themes;
    it was lightened to pass (see contrast table).
 
@@ -98,12 +97,12 @@ Two real bugs were found and fixed during verification:
 All rendered in headless Chrome over `file://`, zero horizontal overflow
 at 1280px and 390px (measured in the shot script, `overflowX: false`):
 
-- `screenshots/desktop-empty.png` — empty state, dark
-- `screenshots/desktop-chat.png` — sample chat with Markdown + code, dark
-- `screenshots/desktop-light-chat.png` — same chat, light
-- `screenshots/mobile-empty.png` — empty state, 390px
-- `screenshots/mobile-chat.png` — sample chat, 390px
-- `screenshots/mobile-light-chat.png` — sample chat, light, 390px
+- `screenshots/desktop-empty.png` - empty state, dark
+- `screenshots/desktop-chat.png` - sample chat with Markdown + code, dark
+- `screenshots/desktop-light-chat.png` - same chat, light
+- `screenshots/mobile-empty.png` - empty state, 390px
+- `screenshots/mobile-chat.png` - sample chat, 390px
+- `screenshots/mobile-light-chat.png` - sample chat, light, 390px
 
 The chat screenshots use a sample conversation seeded by the shot script
 only (titled "Sample chat"); the app itself contains no sample data.
@@ -120,13 +119,15 @@ only (titled "Sample chat"); the app itself contains no sample data.
 ## Honest limits
 
 - **No key is bundled.** Without your free Gemini key, the app cannot
-  chat — by design. It never shows a canned "demo" answer as if it were
+  chat - by design. It never shows a canned "demo" answer as if it were
   real.
-- **Model names were verified against Google's documented v1beta API**
-  (`gemini-3.8-flash`, `gemini-2.5-flash`, `gemini-2.0-flash`,
-  `gemini-2.5-pro`), but live availability depends on your key and quota.
-  A 404 surfaces as a plain "try another model" message. No live call was
-  made from this machine (no key exists here).
+- **The model is `gemini-3.8-flash`, Google's current Flash model.**
+  The older Flash and Pro names (`gemini-2.5-flash`, `gemini-2.0-flash`,
+  `gemini-2.5-pro`) are retired and no longer offered, and a saved
+  setting naming one of them falls back to the current model. Live
+  availability still depends on your key and quota. A 404 surfaces as
+  a plain message telling you to check the key. No live call was made
+  from this machine (no key exists here).
 - **The key lives in the browser.** It is sent to Google's API with each
   request (that is how client-side Gemini apps work). Do not paste a key
   you use for anything else; a free AI Studio key is the right one.
@@ -136,11 +137,11 @@ only (titled "Sample chat"); the app itself contains no sample data.
 - **Fonts come from Google Fonts** (Inter + JetBrains Mono). Offline they
   fall back to system fonts; everything still works.
 - **Pushed to GitHub** (`sivasaiboggu/grok-replica`, `main`). Pages is not
-  enabled yet — Siva must enable it in Settings → Pages.
+  enabled yet - Siva must enable it in Settings → Pages.
 
 ## Launch checklist
 
-- [x] Tests 64/64 green
+- [x] Tests 68/68 green
 - [x] Desktop 1280px + mobile 390px, zero overflow, eyeballed
 - [x] Dark + light, same quality
 - [x] Copy guard clean (no emoji, no clichés, disclaimer present)
@@ -151,7 +152,7 @@ only (titled "Sample chat"); the app itself contains no sample data.
 
 ## Risks
 
-- Google may rename or retire a model — the picker then shows the real
+- Google may rename or retire a model. The app then shows the real
   404 and the fix is a one-line model-list change.
 - Free-tier quota (429) is per key; heavy use needs a paid key or waits.
 
@@ -159,7 +160,7 @@ only (titled "Sample chat"); the app itself contains no sample data.
 
 1. Code syntax highlighting (Shiki, lazy-loaded) instead of plain mono.
 2. LaTeX math rendering (KaTeX) for study questions.
-3. Image input (Gemini vision) — paste or upload a photo to ask about it.
+3. Image input (Gemini vision) - paste or upload a photo to ask about it.
 4. Voice input via the Web Speech API, with a plain transcript shown.
 5. Export a chat as a file (.md download).
 6. System prompt per chat ("Explain like I'm 12", "Be terse").
