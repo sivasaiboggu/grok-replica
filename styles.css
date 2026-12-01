@@ -508,8 +508,15 @@ select:focus-visible, a:focus-visible {
    desk line, the lamp, papers, a pencil and a mug. Flat shapes in the
    warm ramp only, no gradients, no glow, no blur. It sits below the
    suggestions with room around it, the quiet end of the empty state. */
-.empty-scene { margin-top: 48px; }
+.empty-scene { margin-top: 64px; }
 .empty-scene svg { display: block; width: 100%; height: auto; }
+/* The night sky answers the pointer and settles still: on a fine pointer
+   the stars drift a few pixels toward it and ease back when it leaves.
+   The drift is pointer-driven, never a loop, and it is off on touch and
+   reduced motion. The stars fade in once on load, staggered, and stop. */
+.empty-scene .sky { transition: transform 300ms var(--ease); }
+.empty-scene .star { opacity: 0; animation: star-in 600ms var(--ease) forwards; }
+@keyframes star-in { from { opacity: 0; } to { opacity: 1; } }
 
 .key-needed {
   border: 1px solid var(--border-strong);
@@ -560,7 +567,7 @@ select:focus-visible, a:focus-visible {
   border-radius: 8px;
   background: var(--accent);
   color: var(--on-accent);
-  transition: background 150ms var(--ease), transform 150ms var(--ease);
+  transition: background-color 150ms var(--ease), transform 150ms var(--ease);
 }
 .composer-send:active { transform: scale(0.96); }
 .composer-send:disabled { background: var(--border); color: var(--text); cursor: not-allowed; }
@@ -747,4 +754,6 @@ select:focus-visible, a:focus-visible {
      visible, not freeze on a hidden keyframe. */
   .stream-caret { animation: none; opacity: 1; }
   .typing-dot { animation: none; opacity: 1; }
+  /* The stars are already lit when motion is reduced: no fade-in. */
+  .empty-scene .star { animation: none; opacity: 1; }
 }

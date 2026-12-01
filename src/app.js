@@ -353,22 +353,41 @@ function emptyStateNode() {
   }
   empty.appendChild(chips);
   // The desk itself, drawn in code: a night window with the moon, the
-  // desk line, the lamp, papers, a pencil and a mug. Flat shapes in the
-  // warm ramp, no gradients, no glow. The lamp shade is lamp amber, the
-  // same warm light as the send button and the streaming caret, because
-  // the lamp is what the amber means here. The scene is aria-hidden: the
-  // words above it carry the meaning.
+  // desk line, the lamp, papers, a pencil, a mug and an open notebook.
+  // Flat shapes in the warm ramp, no gradients, no glow. The lamp shade
+  // is lamp amber, the same warm light as the send button and the
+  // streaming caret, because the lamp is what the amber means here. The
+  // scene is aria-hidden: the words above it carry the meaning. The six
+  // stars sit in one sky group that drifts a few pixels toward a fine
+  // pointer and eases back when it leaves, and each star fades in once
+  // on load, staggered, then stops. No loop, no timer.
   const scene = document.createElement('div');
   scene.className = 'empty-scene';
   scene.setAttribute('aria-hidden', 'true');
   scene.innerHTML =
     '<svg viewBox="0 0 720 160" role="presentation">' +
-    '<rect x="48" y="16" width="120" height="88" fill="none" stroke="var(--border-strong)" />' +
-    '<line x1="108" y1="16" x2="108" y2="104" stroke="var(--border)" />' +
-    '<line x1="48" y1="60" x2="168" y2="60" stroke="var(--border)" />' +
-    '<circle cx="140" cy="40" r="10" fill="var(--text)" />' +
+    '<rect x="40" y="12" width="160" height="104" fill="none" stroke="var(--border-strong)" />' +
+    '<line x1="120" y1="12" x2="120" y2="116" stroke="var(--border)" />' +
+    '<line x1="40" y1="64" x2="200" y2="64" stroke="var(--border)" />' +
+    '<circle cx="168" cy="38" r="12" fill="var(--text)" />' +
     '<circle cx="72" cy="36" r="1.5" fill="var(--faint)" />' +
+    '<g class="sky">' +
+    '<circle class="star" style="animation-delay: 0ms" cx="240" cy="24" r="1.5" fill="var(--faint)" />' +
+    '<circle class="star" style="animation-delay: 50ms" cx="300" cy="56" r="1" fill="var(--faint)" />' +
+    '<circle class="star" style="animation-delay: 100ms" cx="380" cy="20" r="2" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 150ms" cx="470" cy="48" r="1.5" fill="var(--faint)" />' +
+    '<circle class="star" style="animation-delay: 200ms" cx="560" cy="16" r="1" fill="var(--faint)" />' +
+    '<circle class="star" style="animation-delay: 250ms" cx="660" cy="40" r="2" fill="var(--muted)" />' +
+    '</g>' +
     '<line x1="0" y1="132" x2="720" y2="132" stroke="var(--border-strong)" />' +
+    '<ellipse cx="480" cy="132" rx="48" ry="5" fill="var(--surface-2)" />' +
+    '<rect x="232" y="110" width="64" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
+    '<rect x="300" y="110" width="64" height="22" rx="2" fill="var(--surface)" stroke="var(--border)" />' +
+    '<line x1="298" y1="110" x2="298" y2="132" stroke="var(--border)" />' +
+    '<line x1="242" y1="118" x2="286" y2="118" stroke="var(--border)" />' +
+    '<line x1="242" y1="124" x2="276" y2="124" stroke="var(--border)" />' +
+    '<line x1="310" y1="118" x2="354" y2="118" stroke="var(--border)" />' +
+    '<line x1="310" y1="124" x2="344" y2="124" stroke="var(--border)" />' +
     '<rect x="392" y="110" width="26" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
     '<path d="M418 116h5a6 6 0 0 1 0 12h-5" fill="none" stroke="var(--border)" />' +
     '<line x1="480" y1="132" x2="480" y2="84" stroke="var(--border-strong)" stroke-width="2" />' +
@@ -379,6 +398,21 @@ function emptyStateNode() {
     '<line x1="636" y1="132" x2="660" y2="108" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" />' +
     '</svg>';
   empty.appendChild(scene);
+  // Pointer-driven shimmer for the sky: the stars drift a few pixels
+  // toward the pointer and ease back to rest when it leaves. Fine
+  // pointers only, never on touch, never on reduced motion, and no
+  // timer or loop runs behind it.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const sky = scene.querySelector('.sky');
+    scene.addEventListener('pointermove', (ev) => {
+      const r = scene.getBoundingClientRect();
+      const dx = ((ev.clientX - r.left) / r.width - 0.5) * 8;
+      const dy = ((ev.clientY - r.top) / r.height - 0.5) * 6;
+      sky.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+    });
+    scene.addEventListener('pointerleave', () => { sky.style.transform = ''; });
+  }
   const link = empty.querySelector('#emptySettingsLink');
   if (link) link.addEventListener('click', (ev) => { ev.preventDefault(); openSettings(); });
   return empty;
