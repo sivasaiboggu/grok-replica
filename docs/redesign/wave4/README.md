@@ -1,11 +1,11 @@
 # Wave 4 redesign: grok-replica, the late-night study desk
 
-Status: built and verified 1 December 2026, ready to push. Base head
-`deb69e3b` on GitHub. This push carries the wave 3 work (local only until
-now) plus the wave 4 work. The wave 3 record is
-`docs/redesign/wave3/README.md`; its "New main head SHA: (pending)" line
-gets filled with the new head after this push lands, in a second small
-push.
+Status: built and verified 1 December 2026, pushed the same day as
+`76a802113a95fcbb8b9609f6e0f333c5a6078b9c`. Base head `deb69e3b` on
+GitHub. This push carries the wave 3 work (local only until now) plus
+the wave 4 work. The wave 3 record is `docs/redesign/wave3/README.md`;
+its "New main head SHA" line was filled with the new head after this
+push landed, in a second small push.
 
 ## The plan
 
@@ -446,7 +446,7 @@ after the last edit, and wrote this record.
 
 ## Actuals
 
-- New main head SHA: (pending, filled after the push lands)
+- New main head SHA: 76a802113a95fcbb8b9609f6e0f333c5a6078b9c
 - Tests: `npm test` reports 132 tests, 28 suites, 132 pass, 0 fail.
   Base was 112 tests and 21 suites; wave 4 adds 20 tests in 7 suites
   (`tests/wave4.test.js`).

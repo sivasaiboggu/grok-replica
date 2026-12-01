@@ -248,7 +248,7 @@ Candidate checks from the read-only review, to confirm by running:
 
 ## Actuals (fill in after the build)
 
-- New main head SHA: (pending)
+- New main head SHA: 76a802113a95fcbb8b9609f6e0f333c5a6078b9c
 - Tests: `npm test` reports 112 tests, 21 suites, 112 pass, 0 fail. Base
   was 100 tests and 18 suites; wave 3 adds 12 tests in 3 suites
   (`tests/wave3.test.js`), including a guard that every border radius in
