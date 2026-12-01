@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Grok Replica — a study clone of a Grok-style chat app. Chat with Gemini using your own free API key. Not affiliated with xAI.">
+<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app. Chat with Gemini using your own free API key. Not affiliated with xAI.">
 <meta name="theme-color" content="#000000">
 <title>Grok Replica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
@@ -13,13 +13,14 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<noscript><p class="noscript-note">Grok Replica needs JavaScript to chat. Turn JavaScript on and reload the page.</p></noscript>
 <div class="app">
   <div class="scrim" id="scrim" aria-hidden="true"></div>
 
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar" aria-label="Conversations">
     <div class="sidebar-head">
-      <a class="wordmark" href="#" id="wordmark" title="Grok Replica — home">
+      <a class="wordmark" href="#" id="wordmark" title="Grok Replica - home">
         <span class="wordmark-name">Grok Replica</span>
         <span class="wordmark-tag">Study clone</span>
       </a>
@@ -85,7 +86,7 @@
             </button>
           </div>
         </div>
-        <div class="composer-foot">Study clone for learning — not affiliated with xAI. Replies come from Google Gemini with your own free key. Your key stays in this browser.</div>
+        <div class="composer-foot">Study clone for learning - not affiliated with xAI. Replies come from Google Gemini with your own free key. Your key stays in this browser.</div>
       </div>
     </div>
   </main>
@@ -95,13 +96,14 @@
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
     <h2 id="settingsTitle">Settings</h2>
-    <p class="modal-sub">Replies come from Google Gemini. Paste your own free API key — it is stored only in this browser, never sent anywhere except to Google's API.</p>
+    <p class="modal-sub">Replies come from Google Gemini. Paste your own free API key - it is stored only in this browser, never sent anywhere except to Google's API.</p>
 
     <label for="apiKeyInput">Gemini API key</label>
     <div class="key-row">
       <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off" spellcheck="false">
       <button class="btn" id="toggleKeyVisibility" type="button">Show</button>
     </div>
+    <p class="field-warning" id="keyFormatWarning" hidden>This does not look like a Gemini key. Gemini keys start with AIza. Check the key you pasted.</p>
     <p class="field-hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. If the key is wrong, the app says so plainly instead of inventing an answer.</p>
 
     <p class="model-line">Model: <strong>Gemini 3.8 Flash</strong>, the current Flash model.</p>
@@ -114,7 +116,7 @@
 
     <hr>
     <div class="about">
-      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the dark, minimal look are a nod to grok.com — the code, the words and the replies are this project's own.</p>
+      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the dark, minimal look are a nod to grok.com - the code, the words and the replies are this project's own.</p>
       <p>Nothing you type leaves this browser except the messages you send to Google Gemini, using your key. Chats live in this browser's local storage. Erasing them removes them for good.</p>
     </div>
   </div>

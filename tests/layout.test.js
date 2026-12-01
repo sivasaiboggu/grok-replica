@@ -1,4 +1,4 @@
-// Grok Replica — static layout checks: the page must not overflow at
+// Grok Replica - static layout checks: the page must not overflow at
 // 390px or 1280px, and the shell must be complete. These catch the
 // classes of bug that screenshots alone can miss.
 // Run: npm test (node --test tests/*.test.js)
@@ -42,7 +42,7 @@ describe('layout guards', () => {
   it('applies the chat column to #chatRoot, where messages actually render', () => {
     // Regression: messages render into #chatRoot, not a .chat element,
     // so a .chat-only rule left the column with no max-width, no
-    // centering and no gutter — code blocks ran edge to edge on a phone.
+    // centering and no gutter - code blocks ran edge to edge on a phone.
     assert.ok(/\.chat,\s*#chatRoot\s*{[^}]*max-width:\s*var\(--column-w\)/.test(css));
     assert.ok(/\.chat,\s*#chatRoot\s*{[^}]*padding:\s*16px 16px 12px/.test(css) || css.includes('.chat, #chatRoot { padding: 16px 16px 12px; }'));
     assert.ok(html.includes('id="chatRoot"'));
@@ -110,7 +110,7 @@ describe('layout guards', () => {
   });
 
   it('does not promise the Share button copies a link', () => {
-    // Share copies the chat as Markdown (there is no shareable link —
+    // Share copies the chat as Markdown (there is no shareable link -
     // chats live in this browser only), so its title must say so.
     const btn = html.match(/<button[^>]*id="copyChatBtn"[^>]*>/)[0];
     const title = btn.match(/title="([^"]*)"/)?.[1] ?? '';

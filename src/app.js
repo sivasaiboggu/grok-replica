@@ -1,4 +1,4 @@
-// Grok Replica — UI wiring. Plain DOM, no framework.
+// Grok Replica - UI wiring. Plain DOM, no framework.
 // Chats run on the user's own Gemini key (Settings). Without a key the
 // app says so plainly and never invents a reply.
 import { renderMarkdown, escapeHtml, getCodeBlockById, extractCodeBlocks } from './markdown.js';
@@ -9,6 +9,9 @@ import {
   loadState, saveState, clearState,
 } from './store.js';
 import { streamReply, modelLabel, formatUsage, GeminiError } from './gemini.js';
+import { copyText } from './clipboard.js';
+import { conversationToMarkdown } from './share.js';
+import { looksLikeGeminiKey } from './keycheck.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -25,6 +28,7 @@ const els = {
   themeBtn: $('#themeBtn'),
   themeBtnLabel: $('#themeBtnLabel'),
   keyState: $('#keyState'),
+  modelLabel: $('#modelLabel'),
   copyChatBtn: $('#copyChatBtn'),
   chatScroll: $('#chatScroll'),
   chatRoot: $('#chatRoot'),
@@ -33,6 +37,7 @@ const els = {
   stopBtn: $('#stopBtn'),
   settingsModal: $('#settingsModal'),
   apiKeyInput: $('#apiKeyInput'),
+  keyFormatWarning: $('#keyFormatWarning'),
   toggleKeyVisibility: $('#toggleKeyVisibility'),
   saveSettingsBtn: $('#saveSettingsBtn'),
   clearDataBtn: $('#clearDataBtn'),
@@ -60,6 +65,12 @@ let state = loadState(storage);
 let generating = false;
 let abortController = null;
 let toastTimer = null;
+// Every generation gets a sequence number. Once a newer generation
+// starts, or the conversation is no longer active, the old stream's
+// callbacks stop touching the screen, so a new chat is never
+// overwritten by a reply that belongs to the old one.
+let generationSeq = 0;
+let settingsReturnFocus = null;
 
 const SUGGESTIONS = [
   'Explain recursion with a short example',
@@ -67,7 +78,11 @@ const SUGGESTIONS = [
   'What is the difference between TCP and UDP?',
 ];
 
-function persist() { saveState(storage, state); }
+function persist() {
+  const ok = saveState(storage, state);
+  if (!ok) showToast('Chats did not save. Check storage space and try again.');
+  return ok;
+}
 
 function showToast(text) {
   els.toast.textContent = text;
@@ -106,7 +121,7 @@ function renderSidebar() {
   if (list.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'sidebar-empty';
-    empty.textContent = 'No chats yet. Start one below — it saves here automatically.';
+    empty.textContent = 'No chats yet. Start one below - it saves here automatically.';
     els.chatList.appendChild(empty);
     return;
   }
@@ -201,7 +216,13 @@ function startRename(item, conv) {
   titleEl.replaceWith(input);
   input.focus();
   input.select();
+  // Escape cancels the rename, and removing the input can fire blur
+  // right after. The first commit wins, so a cancelled rename can
+  // never be saved by the blur that follows it.
+  let done = false;
   const commit = (save) => {
+    if (done) return;
+    done = true;
     if (save) {
       if (renameConversation(state, conv.id, input.value)) persist();
     }
@@ -242,6 +263,13 @@ function messageNode(conv, msg, index, isLast) {
   if (msg.text) body.innerHTML = renderMarkdown(msg.text);
   wrap.appendChild(body);
 
+  if (msg.stopped) {
+    const stopped = document.createElement('div');
+    stopped.className = 'msg-stopped';
+    stopped.textContent = 'Reply stopped. The text above is partial.';
+    wrap.appendChild(stopped);
+  }
+
   if (msg.error) {
     const err = document.createElement('div');
     err.className = 'msg-error';
@@ -253,7 +281,7 @@ function messageNode(conv, msg, index, isLast) {
     err.appendChild(span);
     const retry = document.createElement('button');
     retry.type = 'button';
-    retry.textContent = 'Check settings';
+    retry.textContent = 'Open Settings';
     retry.addEventListener('click', () => openSettings());
     err.appendChild(retry);
     wrap.appendChild(err);
@@ -266,8 +294,8 @@ function messageNode(conv, msg, index, isLast) {
   copyBtn.type = 'button';
   copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy';
   copyBtn.addEventListener('click', async () => {
-    await copyText(msg.text);
-    showToast('Reply copied');
+    const ok = await copyText(msg.text);
+    showToast(ok ? 'Reply copied' : 'Copy did not work. Select the text and copy it yourself.');
   });
   actions.appendChild(copyBtn);
 
@@ -279,7 +307,7 @@ function messageNode(conv, msg, index, isLast) {
     actions.appendChild(regenBtn);
   }
 
-  if (msg.usage) {
+  if (msg.usage && !msg.stopped) {
     const usage = document.createElement('span');
     usage.className = 'msg-usage';
     usage.textContent = formatUsage(msg.usage);
@@ -299,7 +327,7 @@ function emptyStateNode() {
     '<h1>Ask anything.</h1>' +
     (hasKey
       ? '<p>Replies come from Google Gemini with your own free key. Pick a suggestion or type your own question below.</p>'
-      : '<p>Replies come from Google Gemini with your own free key. Add the key in <a href="#" id="emptySettingsLink">Settings</a> — it takes a minute and it is free — then ask away.</p>');
+      : '<p>Replies come from Google Gemini with your own free key. Add the key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away.</p>');
   const chips = document.createElement('div');
   chips.className = 'chips';
   for (const s of SUGGESTIONS) {
@@ -325,7 +353,7 @@ function keyNeededNode() {
   box.className = 'key-needed';
   box.innerHTML =
     '<strong>An API key is needed to chat.</strong>' +
-    '<p>This app has no key of its own and never fakes a reply. Paste your free Gemini key in Settings — it stays in this browser.</p>';
+    '<p>This app has no key of its own and never fakes a reply. Paste your free Gemini key in Settings - it stays in this browser.</p>';
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
   openBtn.className = 'btn primary';
@@ -364,19 +392,6 @@ function scrollToBottom(force = false) {
 }
 
 // ---------- sending ----------
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (err) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-  }
-}
 
 function updateSendState() {
   const hasText = els.composerInput.value.trim().length > 0;
@@ -423,18 +438,21 @@ async function sendMessage(text) {
   const bodyEl = els.chatRoot.querySelector(`[data-msg-index="${conv.messages.length - 1}"] .msg-body`);
   const typing = document.createElement('div');
   typing.className = 'typing';
-  typing.innerHTML = '<span></span><span></span><span></span>';
+  typing.textContent = 'Thinking…';
   if (bodyEl) bodyEl.appendChild(typing);
 
   generating = true;
   abortController = new AbortController();
   updateSendState();
 
+  const mySeq = ++generationSeq;
+  const myConvId = conv.id;
+  const isCurrent = () => mySeq === generationSeq && state.activeId === myConvId;
   const history = conv.messages.slice(0, -1);
   let lastUsage = null;
   let rendered = false;
   try {
-    const { text: full, usage } = await streamReply({
+    const { text: full, usage, truncated } = await streamReply({
       model: state.settings.model,
       apiKey: key,
       history,
@@ -443,7 +461,7 @@ async function sendMessage(text) {
       onToken: (soFar) => {
         rendered = true;
         assistantMsg.text = soFar;
-        if (bodyEl) {
+        if (isCurrent() && bodyEl) {
           bodyEl.innerHTML = renderMarkdown(soFar);
           scrollToBottom();
         }
@@ -453,31 +471,48 @@ async function sendMessage(text) {
     assistantMsg.text = full;
     assistantMsg.usage = usage ?? lastUsage;
     assistantMsg.error = null;
+    assistantMsg.stopped = false;
+    if (truncated) {
+      showToast('Older turns were left out of this reply so it stays within the model\u2019s context.');
+    }
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      if (!assistantMsg.text) assistantMsg.text = '';
+      // A stopped reply keeps its partial text and says so plainly.
+      assistantMsg.stopped = true;
       assistantMsg.error = null;
-      if (!rendered && bodyEl) bodyEl.innerHTML = '';
+      assistantMsg.usage = null;
+      if (!rendered && isCurrent() && bodyEl) bodyEl.innerHTML = '';
     } else {
       const message = err instanceof GeminiError
         ? err.message
-        : (err?.message || 'Something went wrong while talking to Google.');
+        : (err?.message || 'Google did not answer. Check your connection and try again.');
       assistantMsg.error = message;
-      if (bodyEl && !assistantMsg.text) bodyEl.innerHTML = '';
+      if (isCurrent() && bodyEl && !assistantMsg.text) bodyEl.innerHTML = '';
     }
   } finally {
     generating = false;
     abortController = null;
     persist();
-    renderChat();
     renderSidebar();
-    scrollToBottom(true);
-    els.composerInput.focus();
+    updateSendState();
+    if (isCurrent()) {
+      renderChat();
+      scrollToBottom(true);
+      els.composerInput.focus();
+    }
   }
 }
 
 async function regenerate(conv) {
   if (generating || !conv) return;
+  // Check for a key before touching anything: without one, the last
+  // reply would be deleted and only the key-needed box shown.
+  const key = (state.settings.apiKey || '').trim();
+  if (!key) {
+    els.chatRoot.appendChild(keyNeededNode());
+    scrollToBottom(true);
+    return;
+  }
   const lastUserIdx = [...conv.messages].map((m, i) => ({ m, i }))
     .filter(({ m }) => m.role === 'user').pop()?.i;
   if (lastUserIdx == null) return;
@@ -488,11 +523,6 @@ async function regenerate(conv) {
   renderChat();
   scrollToBottom(true);
 
-  const key = (state.settings.apiKey || '').trim();
-  if (!key) {
-    els.chatRoot.appendChild(keyNeededNode());
-    return;
-  }
   const assistantMsg = addMessage(state, conv.id, 'assistant', '');
   persist();
   renderChat();
@@ -500,9 +530,12 @@ async function regenerate(conv) {
   generating = true;
   abortController = new AbortController();
   updateSendState();
+  const mySeq = ++generationSeq;
+  const myConvId = conv.id;
+  const isCurrent = () => mySeq === generationSeq && state.activeId === myConvId;
   const history = conv.messages.slice(0, -1);
   try {
-    const { text: full, usage } = await streamReply({
+    const { text: full, usage, truncated } = await streamReply({
       model: state.settings.model,
       apiKey: key,
       history,
@@ -510,23 +543,34 @@ async function regenerate(conv) {
       signal: abortController.signal,
       onToken: (soFar) => {
         assistantMsg.text = soFar;
-        if (bodyEl) { bodyEl.innerHTML = renderMarkdown(soFar); scrollToBottom(); }
+        if (isCurrent() && bodyEl) { bodyEl.innerHTML = renderMarkdown(soFar); scrollToBottom(); }
       },
     });
     assistantMsg.text = full;
     assistantMsg.usage = usage ?? null;
     assistantMsg.error = null;
+    assistantMsg.stopped = false;
+    if (truncated) {
+      showToast('Older turns were left out of this reply so it stays within the model\u2019s context.');
+    }
   } catch (err) {
-    if (!(err && err.name === 'AbortError')) {
-      assistantMsg.error = err instanceof GeminiError ? err.message : (err?.message || 'Something went wrong while talking to Google.');
+    if (err && err.name === 'AbortError') {
+      assistantMsg.stopped = true;
+      assistantMsg.error = null;
+      assistantMsg.usage = null;
+    } else {
+      assistantMsg.error = err instanceof GeminiError ? err.message : (err?.message || 'Google did not answer. Check your connection and try again.');
     }
   } finally {
     generating = false;
     abortController = null;
     persist();
-    renderChat();
     renderSidebar();
-    scrollToBottom(true);
+    updateSendState();
+    if (isCurrent()) {
+      renderChat();
+      scrollToBottom(true);
+    }
   }
 }
 
@@ -561,31 +605,41 @@ function openSettings() {
   els.apiKeyInput.value = state.settings.apiKey || '';
   els.apiKeyInput.type = 'password';
   els.toggleKeyVisibility.textContent = 'Show';
+  const savedKey = (state.settings.apiKey || '').trim();
+  els.keyFormatWarning.hidden = !savedKey || looksLikeGeminiKey(savedKey);
+  settingsReturnFocus = document.activeElement;
   els.settingsModal.classList.add('open');
   setTimeout(() => els.apiKeyInput.focus(), 50);
 }
 function closeSettings() {
   els.settingsModal.classList.remove('open');
+  if (settingsReturnFocus && typeof settingsReturnFocus.focus === 'function') settingsReturnFocus.focus();
+  settingsReturnFocus = null;
 }
+
+// Keep Tab inside the settings dialog while it is open.
+els.settingsModal.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Tab') return;
+  const focusable = [...els.settingsModal.querySelectorAll('button, input, select, a[href]')]
+    .filter((el) => !el.disabled && el.offsetParent !== null);
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+});
 
 function saveSettings() {
   const key = els.apiKeyInput.value.trim();
   state.settings.apiKey = key;
+  // A key that does not look like a Gemini key still saves, because
+  // the format could change, but the user is told plainly.
+  els.keyFormatWarning.hidden = !key || looksLikeGeminiKey(key);
   persist();
   renderKeyState();
   closeSettings();
   showToast(key ? 'Key saved in this browser' : 'Key removed');
   renderChat();
-}
-
-// ---------- share (copy transcript as Markdown) ----------
-
-function conversationToMarkdown(conv) {
-  const lines = [`# ${conv.title || 'Chat'}`];
-  for (const m of conv.messages) {
-    lines.push('', m.role === 'user' ? '## You' : '## Grok Replica', '', m.text);
-  }
-  return lines.join('\n');
 }
 
 // ---------- wiring ----------
@@ -640,8 +694,8 @@ els.copyChatBtn.addEventListener('click', async () => {
     showToast('Nothing to copy yet');
     return;
   }
-  await copyText(conversationToMarkdown(conv));
-  showToast('Chat copied as Markdown');
+  const ok = await copyText(conversationToMarkdown(conv));
+  showToast(ok ? 'Chat copied as Markdown' : 'Copy did not work. Select the text and copy it yourself.');
 });
 els.composerInput.addEventListener('input', autoGrow);
 els.composerInput.addEventListener('keydown', (ev) => {
@@ -651,7 +705,7 @@ els.composerInput.addEventListener('keydown', (ev) => {
   }
 });
 
-// copy buttons inside code blocks (event delegation — code is re-rendered)
+// copy buttons inside code blocks (event delegation - code is re-rendered)
 els.chatRoot.addEventListener('click', async (ev) => {
   const btn = ev.target.closest('[data-copy-code]');
   if (!btn) return;
@@ -666,9 +720,9 @@ els.chatRoot.addEventListener('click', async (ev) => {
   const { blocks } = extractCodeBlocks(msg.text);
   const block = getCodeBlockById(blocks, btn.dataset.copyCode);
   if (!block) return;
-  await copyText(block.code);
+  const ok = await copyText(block.code);
   const original = btn.innerHTML;
-  btn.textContent = 'Copied';
+  btn.textContent = ok ? 'Copied' : 'Copy failed';
   setTimeout(() => { btn.innerHTML = original; }, 1500);
 });
 
@@ -695,6 +749,8 @@ function init() {
   else if (!getActive(state) && state.conversations.length > 0) {
     state.activeId = sortConversations(state)[0].id;
   }
+  // The model label comes from the one source of truth, not a copy.
+  els.modelLabel.textContent = modelLabel(state.settings.model);
   applyTheme();
   renderKeyState();
   renderSidebar();

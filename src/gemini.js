@@ -1,16 +1,26 @@
-// Grok Replica — Google Gemini API client (streaming, browser fetch).
+// Grok Replica - Google Gemini API client (streaming, browser fetch).
 // No key is bundled. The caller passes the user's own free key.
 // Endpoints: v1beta streamGenerateContent with alt=sse.
+// The key travels in the x-goog-api-key header, never in the URL.
 // Errors are surfaced as plain text from the API, never hidden or faked:
 //   400 API_KEY_INVALID -> the key is wrong
 //   404                 -> the model name is not available for this key
 //   429                 -> quota / rate limit
 //   other               -> the message Google returned
 
+import { MODELS, MODEL_ID } from './model.js';
+
+export { MODELS };
 export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-export const MODELS = [
-  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-];
+
+// History sent with each request is capped at the most recent turns, so
+// long chats stay inside the model's context instead of failing with a
+// confusing API error. The caller is told when turns were left out.
+export const MAX_HISTORY_MESSAGES = 40;
+
+// A hung request fails plainly after this long instead of leaving the
+// app in generating state until the user stops it.
+export const REQUEST_TIMEOUT_MS = 60000;
 
 export function isValidModel(model) {
   return MODELS.some((m) => m.id === model);
@@ -20,22 +30,43 @@ export function modelLabel(model) {
   return MODELS.find((m) => m.id === model)?.label ?? model;
 }
 
-export function buildRequestBody(history, userText) {
-  const contents = history
-    .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({
+export function buildRequestBody(history, userText, options = {}) {
+  const maxMessages = options.maxMessages ?? MAX_HISTORY_MESSAGES;
+  const contents = [];
+  for (const m of history || []) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    if (typeof m.text !== 'string' || m.text === '') continue;
+    // A failed or empty assistant turn teaches the model nothing, and
+    // an empty model turn can be rejected by the API, so it is left out.
+    if (m.role === 'assistant' && (m.error || m.text.trim() === '')) continue;
+    contents.push({
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: m.text }],
-    }));
-  contents.push({ role: 'user', parts: [{ text: userText }] });
+    });
+  }
+  // The latest user turn is sent exactly once. Callers pass history that
+  // already ends with it, so append it only when it is not already the
+  // last turn.
+  const last = contents[contents.length - 1];
+  if (!(last && last.role === 'user' && last.parts[0].text === userText)) {
+    contents.push({ role: 'user', parts: [{ text: userText }] });
+  }
+  let dropped = 0;
+  let kept = contents;
+  if (contents.length > maxMessages) {
+    dropped = contents.length - maxMessages;
+    kept = contents.slice(dropped);
+  }
   return {
-    contents,
+    contents: kept,
     generationConfig: { temperature: 0.7, maxOutputTokens: 8192 },
+    truncated: dropped > 0,
+    dropped,
   };
 }
 
-export function streamUrl(model, apiKey) {
-  return `${GEMINI_BASE}/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+export function streamUrl(model) {
+  return `${GEMINI_BASE}/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
 }
 
 export class GeminiError extends Error {
@@ -58,7 +89,7 @@ export async function errorFromResponse(res) {
   } catch (err) { /* body is not JSON */ }
   const status = res.status;
   if (status === 400 && (/API key not valid/i.test(detail) || /API_KEY_INVALID/i.test(detail) || /API_KEY_INVALID/i.test(statusText))) {
-    return new GeminiError('That API key looks wrong. Check it in Settings — get a free key at Google AI Studio.', 400, 'API_KEY_INVALID');
+    return new GeminiError('That API key looks wrong. Check it in Settings - get a free key at Google AI Studio.', 400, 'API_KEY_INVALID');
   }
   if (status === 404) {
     return new GeminiError(`Google says this model is not available (${detail || 'not found'}). Check the model is enabled for your key in Google AI Studio, or try a new free key.`, 404, 'MODEL_NOT_FOUND');
@@ -87,11 +118,11 @@ export function parseSseChunk(chunkText, buffer = '') {
     try {
       data = JSON.parse(payload);
     } catch (err) {
-      continue; // partial JSON — wait for the rest in the next chunk
+      continue; // partial JSON - wait for the rest in the next chunk
     }
     if (data.error) {
       error = data.error.message || data.error.status || 'Unknown streaming error';
-      continue;
+      // Do not skip the line: text in the same chunk still counts.
     }
     const parts = data?.candidates?.[0]?.content?.parts ?? [];
     for (const part of parts) {
@@ -117,23 +148,59 @@ export function formatUsage(usage) {
   return parts.length ? `${parts.join(' · ')} tokens` : '';
 }
 
+function timeoutError() {
+  return new GeminiError('Google took too long to reply. Check your connection and try again.', 0, 'TIMEOUT');
+}
+
 // Stream a reply. onToken(textSoFar) is called as text arrives.
 // onUsage(usage) is called if Google reports token counts.
-// Returns the full text. Throws GeminiError on failure.
+// Returns { text, usage, truncated, dropped }. Throws GeminiError on
+// failure. An empty completed reply is a failure, not a success, and a
+// stream error keeps the text received before it.
 // `fetchImpl` is injectable for tests.
-export async function streamReply({ model, apiKey, history, userText, signal, fetchImpl = fetch, onToken = () => {}, onUsage = () => {} }) {
+export async function streamReply({ model, apiKey, history, userText, signal, fetchImpl = fetch, onToken = () => {}, onUsage = () => {}, timeoutMs = REQUEST_TIMEOUT_MS }) {
   if (!apiKey || !apiKey.trim()) {
     throw new GeminiError('No API key set. Add your free Gemini key in Settings.', 0, 'NO_KEY');
   }
   if (!isValidModel(model)) {
-    throw new GeminiError(`Unknown model "${model}". This app only runs Gemini 3.8 Flash.`, 0, 'BAD_MODEL');
+    throw new GeminiError(`Unknown model "${model}". This app only runs ${MODEL_ID}.`, 0, 'BAD_MODEL');
   }
-  const res = await fetchImpl(streamUrl(model, apiKey), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(buildRequestBody(history, userText)),
-    signal,
+  const body = buildRequestBody(history, userText);
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+  // The timeout rejects on its own even if the fetch implementation
+  // ignores the signal, so a hung request cannot stall the app.
+  const timeoutReached = new Promise((_, reject) => {
+    if (timeoutSignal.aborted) reject(timeoutError());
+    else timeoutSignal.addEventListener('abort', () => reject(timeoutError()), { once: true });
   });
+  const fetchPromise = (async () => {
+    try {
+      return await fetchImpl(streamUrl(model), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({ contents: body.contents, generationConfig: body.generationConfig }),
+        signal: combinedSignal,
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw err;
+      if (err && err.name === 'TimeoutError') throw timeoutError();
+      if (err instanceof TypeError) {
+        throw new GeminiError('Could not reach Google. Check your connection and try again.', 0, 'NETWORK_ERROR');
+      }
+      throw err;
+    }
+  })();
+  // If the fetch itself hangs and never settles, the race still ends it.
+  fetchPromise.catch(() => {});
+  let res;
+  try {
+    res = await Promise.race([fetchPromise, timeoutReached]);
+  } catch (err) {
+    if (err instanceof GeminiError) throw err;
+    if (err && err.name === 'AbortError') throw err;
+    throw err;
+  }
   if (!res.ok) throw await errorFromResponse(res);
   if (!res.body) {
     throw new GeminiError('Google returned an empty stream. Try again.', 0, 'EMPTY_STREAM');
@@ -143,32 +210,51 @@ export async function streamReply({ model, apiKey, history, userText, signal, fe
   let full = '';
   let buffer = '';
   let usage = null;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const parsed = parseSseChunk(decoder.decode(value, { stream: true }), buffer);
-    buffer = parsed.buffer;
-    if (parsed.error) throw new GeminiError(parsed.error, 0, 'STREAM_ERROR');
-    if (parsed.text) {
-      full += parsed.text;
-      onToken(full);
+  try {
+    for (;;) {
+      const { done, value } = await Promise.race([reader.read(), timeoutReached]);
+      if (done) break;
+      const parsed = parseSseChunk(decoder.decode(value, { stream: true }), buffer);
+      buffer = parsed.buffer;
+      // Keep the text that arrived with the error, then surface it.
+      if (parsed.text) {
+        full += parsed.text;
+        onToken(full);
+      }
+      if (parsed.usage) {
+        usage = parsed.usage;
+        onUsage(usage);
+      }
+      if (parsed.error) {
+        const err = new GeminiError(parsed.error, 0, 'STREAM_ERROR');
+        err.partialText = full;
+        throw err;
+      }
     }
-    if (parsed.usage) {
-      usage = parsed.usage;
-      onUsage(usage);
+    // flush any trailing line
+    if (buffer.trim()) {
+      const parsed = parseSseChunk('\n', buffer);
+      if (parsed.text) {
+        full += parsed.text;
+        onToken(full);
+      }
+      if (parsed.usage) {
+        usage = parsed.usage;
+        onUsage(usage);
+      }
+      if (parsed.error) {
+        const err = new GeminiError(parsed.error, 0, 'STREAM_ERROR');
+        err.partialText = full;
+        throw err;
+      }
     }
+  } finally {
+    // Always release the reader, on success, abort and error alike.
+    try { await reader.cancel(); } catch (err) { /* already closed */ }
+    try { reader.releaseLock(); } catch (err) { /* already released */ }
   }
-  // flush any trailing line
-  if (buffer.trim()) {
-    const parsed = parseSseChunk('\n', buffer);
-    if (parsed.text) {
-      full += parsed.text;
-      onToken(full);
-    }
-    if (parsed.usage) {
-      usage = parsed.usage;
-      onUsage(usage);
-    }
+  if (full === '') {
+    throw new GeminiError('Google returned an empty reply. Try again.', 0, 'EMPTY_REPLY');
   }
-  return { text: full, usage };
+  return { text: full, usage, truncated: body.truncated, dropped: body.dropped };
 }

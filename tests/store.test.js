@@ -1,4 +1,4 @@
-// Grok Replica — tests for the conversation store.
+// Grok Replica - tests for the conversation store.
 // Run: npm test (node --test tests/*.test.js)
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -51,9 +51,20 @@ describe('conversations', () => {
     assert.equal(conv.messages.length, 3);
   });
 
-  it('returns null when adding to a missing conversation', () => {
+  it('keeps a manual rename when the first user message arrives', () => {
     const state = emptyState();
-    assert.equal(addMessage(state, 'nope', 'user', 'hi'), null);
+    const conv = createConversation(state);
+    renameConversation(state, conv.id, 'My manual title');
+    addMessage(state, conv.id, 'user', 'What is TCP?');
+    assert.equal(conv.title, 'My manual title');
+  });
+
+  it('keeps the stopped flag on a message', () => {
+    const state = emptyState();
+    const conv = createConversation(state);
+    const msg = addMessage(state, conv.id, 'assistant', 'Partial reply', { stopped: true });
+    assert.equal(msg.stopped, true);
+    assert.equal(addMessage(state, conv.id, 'assistant', 'Full reply').stopped, false);
   });
 
   it('renames only with a non-empty title', () => {
@@ -66,12 +77,18 @@ describe('conversations', () => {
     assert.equal(renameConversation(state, 'nope', 'X'), false);
   });
 
-  it('deletes and moves the active pointer to the next conversation', () => {
+  it('deletes and moves the active pointer to the most recently updated chat', () => {
     const state = emptyState();
     const a = createConversation(state, 'A');
     const b = createConversation(state, 'B');
-    assert.equal(state.activeId, b.id);
-    assert.equal(deleteConversation(state, b.id), true);
+    const c = createConversation(state, 'C');
+    // Stored order is newest first, but updated order is different: A
+    // was touched most recently, so it is the next chat after C goes.
+    a.updatedAt = 300;
+    b.updatedAt = 200;
+    c.updatedAt = 100;
+    assert.equal(state.activeId, c.id);
+    assert.equal(deleteConversation(state, c.id), true);
     assert.equal(state.activeId, a.id);
     assert.equal(deleteConversation(state, 'nope'), false);
   });
@@ -133,6 +150,94 @@ describe('persistence', () => {
     assert.deepEqual(loadState(memoryStorage()), emptyState());
     assert.deepEqual(loadState(memoryStorage('not json{')), emptyState());
     assert.deepEqual(loadState(memoryStorage(JSON.stringify({ version: 99 }))), emptyState());
+  });
+
+  it('drops malformed conversations instead of crashing on them', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      settings: { apiKey: '', model: 'gemini-3.8-flash', theme: 'dark' },
+      conversations: [
+        null,
+        { id: 'good', title: 'Good chat', createdAt: 1, updatedAt: 2, messages: [] },
+        'not an object',
+        { title: 'No id', messages: [] },
+      ],
+      activeId: 'good',
+    });
+    const loaded = loadState(memoryStorage(raw));
+    assert.equal(loaded.conversations.length, 2);
+    assert.equal(loaded.conversations[0].id, 'good');
+    assert.equal(typeof loaded.conversations[1].id, 'string');
+    assert.equal(loaded.activeId, 'good');
+    // The repaired state no longer crashes search.
+    assert.equal(searchConversations(loaded, 'good').length, 1);
+  });
+
+  it('repairs conversations missing a title or messages', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      settings: {},
+      conversations: [{ id: 'c1', createdAt: 'soon', updatedAt: null }],
+      activeId: 'c1',
+    });
+    const loaded = loadState(memoryStorage(raw));
+    assert.equal(loaded.conversations[0].title, 'New chat');
+    assert.deepEqual(loaded.conversations[0].messages, []);
+    assert.equal(typeof loaded.conversations[0].createdAt, 'number');
+  });
+
+  it('clears a non-string API key instead of crashing on it', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      settings: { apiKey: 42, model: 'gemini-3.8-flash', theme: 'dark' },
+      conversations: [],
+      activeId: null,
+    });
+    const loaded = loadState(memoryStorage(raw));
+    assert.equal(loaded.settings.apiKey, '');
+  });
+
+  it('clears a dangling active id', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      settings: {},
+      conversations: [{ id: 'c1', title: 'Only chat', createdAt: 1, updatedAt: 1, messages: [] }],
+      activeId: 'missing-chat',
+    });
+    const loaded = loadState(memoryStorage(raw));
+    assert.equal(loaded.activeId, 'c1');
+  });
+
+  it('drops malformed messages and keeps the good ones', () => {
+    const raw = JSON.stringify({
+      version: 1,
+      settings: {},
+      conversations: [{
+        id: 'c1', title: 'Chat', createdAt: 1, updatedAt: 1,
+        messages: [
+          { role: 'user', text: 'Hello' },
+          null,
+          { role: 'assistant', text: 42 },
+          { role: 'system', text: 'skip me' },
+          { role: 'assistant', text: 'Hi there', error: 'boom', stopped: true },
+        ],
+      }],
+      activeId: 'c1',
+    });
+    const loaded = loadState(memoryStorage(raw));
+    assert.equal(loaded.conversations[0].messages.length, 2);
+    assert.equal(loaded.conversations[0].messages[0].text, 'Hello');
+    assert.equal(loaded.conversations[0].messages[1].error, 'boom');
+    assert.equal(loaded.conversations[0].messages[1].stopped, true);
+  });
+
+  it('reports a failed save instead of pretending it worked', () => {
+    const storage = {
+      getItem: () => null,
+      setItem: () => { throw new Error('QuotaExceededError'); },
+      removeItem: () => {},
+    };
+    assert.equal(saveState(storage, emptyState()), false);
   });
 
   it('migrates a saved retired model to the default', () => {

@@ -1,4 +1,4 @@
-// Grok Replica — tests for the safe Markdown renderer.
+// Grok Replica - tests for the safe Markdown renderer.
 // Run: npm test (node --test tests/*.test.js)
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -43,6 +43,38 @@ describe('renderMarkdown', () => {
     assert.ok(renderMarkdown('# Title').includes('<h1>Title</h1>'));
     assert.ok(renderMarkdown('## Section').includes('<h2>Section</h2>'));
     assert.ok(renderMarkdown('### Sub').includes('<h3>Sub</h3>'));
+  });
+
+  it('keeps the text after a heading instead of dropping it', () => {
+    const out = renderMarkdown('# Title\nbody text that follows');
+    assert.ok(out.includes('<h1>Title</h1>'), 'heading missing');
+    assert.ok(out.includes('body text that follows'), 'text after the heading was dropped');
+    assert.ok(out.includes('<p>body text that follows</p>'));
+  });
+
+  it('renders h4 to h6', () => {
+    assert.ok(renderMarkdown('#### Deep heading').includes('<h4>Deep heading</h4>'));
+    assert.ok(renderMarkdown('##### Deeper').includes('<h5>Deeper</h5>'));
+    assert.ok(renderMarkdown('###### Deepest').includes('<h6>Deepest</h6>'));
+  });
+
+  it('keeps a list when plain text follows it', () => {
+    const out = renderMarkdown('- one\n- two\ncontinuation line');
+    assert.ok(out.includes('<ul>'), 'list missing');
+    assert.ok(out.includes('<li>one</li>') && out.includes('<li>two</li>'));
+    assert.ok(!out.includes('- one - two'), 'list markers rendered literally');
+    assert.ok(out.includes('<p>continuation line</p>'), 'trailing text missing');
+  });
+
+  it('keeps the full language name on fenced code blocks', () => {
+    const cpp = extractCodeBlocks('```c++\nint main() {}\n```');
+    assert.equal(cpp.blocks[0].lang, 'c++');
+    assert.equal(cpp.blocks[0].code, 'int main() {}');
+    const objc = extractCodeBlocks('```objective c\nint x = 1;\n```');
+    assert.equal(objc.blocks[0].lang, 'objective c');
+    assert.equal(objc.blocks[0].code, 'int x = 1;');
+    const out = renderMarkdown('```c++\nint main() {}\n```');
+    assert.ok(out.includes('<span>c++</span>'), 'c++ label missing');
   });
 
   it('renders unordered and ordered lists', () => {

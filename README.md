@@ -33,19 +33,30 @@ That is the only thing needed. No account, no server, no payment.
 
 - **Streaming chat** with Gemini (`streamGenerateContent`, SSE). Text
   appears as it arrives; token counts show under each reply when Google
-  reports them (real numbers, not estimates).
+  reports them (real numbers, not estimates). A reply stopped mid-way
+  keeps its partial text and says so plainly. History sent to the model
+  is capped at the 40 most recent messages; when older turns are left
+  out, the app says so. A request that hangs for 60 seconds times out
+  with a plain message instead of stalling.
 - **Markdown replies**: headings, bold/italic, links, lists, blockquotes,
   fenced code blocks with a language label and a working Copy button.
   All model output is HTML-escaped before rendering.
 - **Stop generating** (AbortController), **regenerate** the last reply,
-  **copy** any reply, **share** copies the chat as Markdown.
+  **copy** any reply, **share** copies the chat as Markdown. A failed
+  reply is named in the shared text instead of dropped.
 - **Sidebar history**: new chat, rename (inline), delete (two-step
   confirm), search across titles and message text. Everything persists
-  in localStorage.
+  in localStorage. A manual rename survives the first user message, and
+  deleting a chat opens the most recently updated one next.
 - **Model**: Gemini 3.8 Flash - Google's current Flash model, and the
-  only one offered. If the model is unavailable for your key, or the key
+  only one offered. The model lives in one place (`src/model.js`); there
+  is no picker. If the model is unavailable for your key, or the key
   is wrong, or quota is hit, the app shows Google's real error in plain
-  words - it never invents an answer.
+  words - it never invents an answer. The key is sent in the
+  `x-goog-api-key` header, never in the URL.
+- **Settings** warns when a saved key does not look like a Gemini key
+  (they start with `AIza`) without blocking the save, and the Settings
+  dialog keeps keyboard focus inside it until it closes.
 - **Keyboard**: `Ctrl/⌘ K` new chat, `Enter` send, `Shift+Enter` newline,
   `Esc` closes Settings / stops a reply / closes the mobile sidebar.
 - **Dark first, light mode too**, same quality both ways. Mobile drawer
@@ -63,10 +74,15 @@ That is the only thing needed. No account, no server, no payment.
 | `src/markdown.js` | Safe Markdown renderer (escape-first) |
 | `src/store.js` | Conversation store (localStorage, testable) |
 | `src/gemini.js` | Gemini streaming client + plain-language errors |
+| `src/model.js` | Single source of truth for the model (`gemini-3.8-flash`) |
+| `src/keycheck.js` | Gemini key shape check (warning only, never blocks) |
+| `src/clipboard.js` | Copy that reports real success or failure |
+| `src/share.js` | Chat to Markdown (failed and stopped replies named) |
 | `src/app.js` | UI wiring |
 | `tests/*.test.js` | `node --test` suites |
 | `scripts/shots.mjs` | Headless-Chrome screenshots (CDP, file://) |
 | `screenshots/*.png` | Desktop 1280px + mobile 390px, dark + light |
+| `docs/redesign/console/` | Redesign report + before/after screenshots |
 
 ## Tests
 
@@ -74,15 +90,25 @@ That is the only thing needed. No account, no server, no payment.
 npm test
 ```
 
-**68 tests, 68 pass, 0 fail** - markdown (escaping, code blocks, lists,
-links), store (CRUD, search, persistence round-trip, corrupt storage,
-default model), Gemini client (SSE parsing incl. split chunks, error mapping
+**100 tests, 100 pass, 0 fail** - markdown (escaping, code blocks, lists,
+links, headings, fence languages), store (CRUD, search, persistence
+round-trip, corrupt storage, manual rename kept, delete target, stopped
+flag), Gemini client (SSE parsing incl. split chunks, error mapping
 for wrong key / missing model / rate limit, abort, no-key refusal, model
-list), copy guard (no emoji, no banned marketing words, affiliation
-disclaimer present), layout guards (viewport, no 100vw, mobile breakpoint,
+list, request body without a duplicated final turn, empty reply, text
+kept with an error, 60s timeout, network error mapping, header-only key,
+40-message history cap), clipboard (real success and failure), key shape
+warning, model single source, share (failed and stopped replies), copy
+guard (no emoji, no banned marketing words, affiliation disclaimer
+present), layout guards (viewport, no 100vw, mobile breakpoint,
 all wired ids, chat column applied to #chatRoot, code blocks capped to the
 column with an internally scrolling pre, the model label names the one
 live model, Share button says what it copies).
+
+The console redesign and the 20 logic fixes from 1 December 2026 are
+written up defect by defect in `docs/redesign/console/README.md`,
+with detector outputs, before/after screenshots and browser-probe
+results.
 
 Three real bugs were found and fixed during verification:
 
@@ -107,14 +133,25 @@ at 1280px and 390px (measured in the shot script, `overflowX: false`):
 The chat screenshots use a sample conversation seeded by the shot script
 only (titled "Sample chat"); the app itself contains no sample data.
 
+Before/after pairs for the 1 December 2026 console redesign, at 1440,
+768, 390 and 320px, dark and light, are kept with the full report in
+`docs/redesign/console/` (the PNG files stay in the working copy;
+snapshot pushes carry text only).
+
 ## Contrast table (WCAG AA, normal text needs 4.5:1)
 
 | Pair | Dark | Light | Pass |
 | --- | --- | --- | --- |
-| Text on background | #ededed / #000000 ≈ 17.7:1 | #111111 / #ffffff ≈ 16.1:1 | Yes |
-| Muted on background | #9a9a9a / #000000 ≈ 7.0:1 | #6f6f6b / #ffffff ≈ 5.0:1 | Yes |
+| Text on background | #ededed / #000000 ≈ 17.9:1 | #111111 / #ffffff ≈ 18.9:1 | Yes |
+| Muted on background | #9a9a9a / #000000 ≈ 7.5:1 | #6f6f6b / #ffffff ≈ 5.0:1 | Yes |
+| Muted on surface | #9a9a9a / #0d0d0d ≈ 6.9:1 | #6f6f6b / #f7f7f5 ≈ 4.7:1 | Yes |
 | Faint on background | #767676 / #000000 ≈ 4.6:1 | #767670 / #ffffff ≈ 4.6:1 | Yes |
-| Accent button | #000000 on #ffffff ≈ 21:1 | #ffffff on #111111 ≈ 16.1:1 | Yes |
+| Faint on surface | #767676 / #0d0d0d ≈ 4.3:1 | #767670 / #f7f7f5 ≈ 4.3:1 | No |
+| Accent button | #000000 on #ffffff ≈ 21:1 | #ffffff on #111111 ≈ 18.9:1 | Yes |
+
+Faint fails on the surface colour, so placeholders, hints and field
+hints use muted instead. Faint itself is unchanged: it passes on the
+page background, where it is still used.
 
 ## Honest limits
 
@@ -141,7 +178,7 @@ only (titled "Sample chat"); the app itself contains no sample data.
 
 ## Launch checklist
 
-- [x] Tests 68/68 green
+- [x] Tests 100/100 green
 - [x] Desktop 1280px + mobile 390px, zero overflow, eyeballed
 - [x] Dark + light, same quality
 - [x] Copy guard clean (no emoji, no clichés, disclaimer present)

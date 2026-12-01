@@ -1,4 +1,4 @@
-// Grok Replica — tests for the Gemini streaming client.
+// Grok Replica - tests for the Gemini streaming client.
 // Run: npm test (node --test tests/*.test.js)
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -47,13 +47,69 @@ describe('buildRequestBody', () => {
     const body = buildRequestBody([{ role: 'system', text: 'x' }], 'Hi');
     assert.deepEqual(body.contents, [{ role: 'user', parts: [{ text: 'Hi' }] }]);
   });
+
+  it('sends the latest user turn exactly once when history already ends with it', () => {
+    // The send and regenerate flows pass history that already ends with
+    // the user message just sent; the body must not carry it twice.
+    const history = [
+      { role: 'user', text: 'Hi' },
+      { role: 'assistant', text: 'Hello' },
+      { role: 'user', text: 'What is TCP?' },
+    ];
+    const body = buildRequestBody(history, 'What is TCP?');
+    assert.deepEqual(body.contents, [
+      { role: 'user', parts: [{ text: 'Hi' }] },
+      { role: 'model', parts: [{ text: 'Hello' }] },
+      { role: 'user', parts: [{ text: 'What is TCP?' }] },
+    ]);
+  });
+
+  it('appends the user turn once when history does not end with it', () => {
+    const body = buildRequestBody(
+      [{ role: 'user', text: 'Hi' }, { role: 'assistant', text: 'Hello' }],
+      'And now?',
+    );
+    assert.equal(body.contents.filter((c) => c.role === 'user' && c.parts[0].text === 'And now?').length, 1);
+  });
+
+  it('skips failed and empty assistant turns in history', () => {
+    const body = buildRequestBody([
+      { role: 'user', text: 'Hi' },
+      { role: 'assistant', text: '', error: 'Google returned an error (HTTP 500).' },
+      { role: 'assistant', text: '   ' },
+      { role: 'assistant', text: 'Hello' },
+    ], 'And now?');
+    assert.deepEqual(body.contents, [
+      { role: 'user', parts: [{ text: 'Hi' }] },
+      { role: 'model', parts: [{ text: 'Hello' }] },
+      { role: 'user', parts: [{ text: 'And now?' }] },
+    ]);
+  });
+
+  it('caps history at the most recent turns and says so', () => {
+    const history = [];
+    for (let i = 0; i < 30; i++) {
+      history.push({ role: 'user', text: `Question ${i}` });
+      history.push({ role: 'assistant', text: `Answer ${i}` });
+    }
+    const body = buildRequestBody(history, 'Question 30', { maxMessages: 10 });
+    assert.equal(body.contents.length, 10);
+    assert.equal(body.truncated, true);
+    assert.equal(body.dropped, 51);
+    // The newest turns survive: the last turn is the new question, and
+    // the oldest kept turns are the end of Question 25's exchange.
+    assert.equal(body.contents[body.contents.length - 1].parts[0].text, 'Question 30');
+    assert.equal(body.contents[0].parts[0].text, 'Answer 25');
+    assert.equal(body.contents[1].parts[0].text, 'Question 26');
+  });
 });
 
 describe('streamUrl', () => {
-  it('points at the v1beta streaming endpoint', () => {
-    const url = streamUrl('gemini-3.8-flash', 'KEY123');
+  it('points at the v1beta streaming endpoint and never carries the key', () => {
+    const url = streamUrl('gemini-3.8-flash');
     assert.ok(url.startsWith('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse'));
-    assert.ok(url.includes('key=KEY123'));
+    assert.ok(!url.includes('key='), 'API key leaked into the URL');
+    assert.ok(!url.includes('KEY123'), 'API key leaked into the URL');
   });
 });
 
@@ -184,6 +240,107 @@ describe('streamReply', () => {
       () => streamReply({ model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi', signal: controller.signal, fetchImpl }),
       (err) => err.name === 'AbortError',
     );
+  });
+
+  it('sends the key in the x-goog-api-key header, never in the URL', async () => {
+    let seenUrl = '';
+    let seenHeaders = {};
+    const fetchImpl = async (url, options) => {
+      seenUrl = url;
+      seenHeaders = options.headers;
+      return { ok: true, status: 200, body: sseStream(['data: {"candidates":[{"content":{"parts":[{"text":"hi"}]}}]}\n']) };
+    };
+    await streamReply({
+      model: 'gemini-3.8-flash', apiKey: 'KEY123', history: [], userText: 'Hi', fetchImpl,
+    });
+    assert.ok(!seenUrl.includes('KEY123'), 'key leaked into the URL');
+    assert.ok(!seenUrl.includes('key='), 'key leaked into the URL');
+    assert.equal(seenHeaders['x-goog-api-key'], 'KEY123');
+  });
+
+  it('treats an empty completed reply as a failure, not a success', async () => {
+    await assert.rejects(
+      () => streamReply({
+        model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi',
+        fetchImpl: okFetch(sseStream([])),
+      }),
+      (err) => err instanceof GeminiError && err.code === 'EMPTY_REPLY',
+    );
+  });
+
+  it('keeps the text that arrived with a stream error, then surfaces the error', async () => {
+    const stream = sseStream([
+      'data: {"candidates":[{"content":{"parts":[{"text":"Hello "}]}}]}\n',
+      'data: {"error":{"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED"},"candidates":[{"content":{"parts":[{"text":"world"}]}}]}\n',
+    ]);
+    const seen = [];
+    await assert.rejects(
+      () => streamReply({
+        model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi',
+        fetchImpl: okFetch(stream), onToken: (t) => seen.push(t),
+      }),
+      (err) => err instanceof GeminiError && err.code === 'STREAM_ERROR' && err.partialText === 'Hello world',
+    );
+    assert.deepEqual(seen, ['Hello ', 'Hello world']);
+  });
+
+  it('surfaces a stream error carried in the trailing flush', async () => {
+    const stream = sseStream([
+      'data: {"error":{"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED"}}',
+    ]);
+    await assert.rejects(
+      () => streamReply({
+        model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi',
+        fetchImpl: okFetch(stream),
+      }),
+      (err) => err instanceof GeminiError && err.code === 'STREAM_ERROR',
+    );
+  });
+
+  it('fails plainly when Google takes too long', async () => {
+    const hangingFetch = async () => new Promise(() => {});
+    await assert.rejects(
+      () => streamReply({
+        model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi',
+        fetchImpl: hangingFetch, timeoutMs: 30,
+      }),
+      (err) => err instanceof GeminiError && err.code === 'TIMEOUT' && /took too long/.test(err.message),
+    );
+  });
+
+  it('maps a network failure to a plain message, not a raw browser error', async () => {
+    const failingFetch = async () => { throw new TypeError('Failed to fetch'); };
+    await assert.rejects(
+      () => streamReply({
+        model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi',
+        fetchImpl: failingFetch,
+      }),
+      (err) => err instanceof GeminiError && err.code === 'NETWORK_ERROR' && !/Failed to fetch/.test(err.message),
+    );
+  });
+
+  it('cancels and releases the reader when the stream ends', async () => {
+    const encoder = new TextEncoder();
+    const real = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"candidates":[{"content":{"parts":[{"text":"hi"}]}}]}\n'));
+        controller.close();
+      },
+    });
+    const reader = real.getReader();
+    let cancelled = false;
+    let released = false;
+    const origCancel = reader.cancel.bind(reader);
+    const origRelease = reader.releaseLock.bind(reader);
+    reader.cancel = async (...args) => { cancelled = true; return origCancel(...args); };
+    reader.releaseLock = (...args) => { released = true; return origRelease(...args); };
+    const fetchImpl = async () => ({ ok: true, status: 200, body: { getReader: () => reader } });
+    const { text } = await streamReply({
+      model: 'gemini-3.8-flash', apiKey: 'KEY', history: [], userText: 'Hi', fetchImpl,
+    });
+    assert.equal(text, 'hi');
+    assert.equal(cancelled, true);
+    assert.equal(released, true);
   });
 });
 

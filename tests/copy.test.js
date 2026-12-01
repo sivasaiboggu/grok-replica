@@ -1,4 +1,4 @@
-// Copy guard — Grok Replica's user-facing words must stay plain, human and
+// Copy guard - Grok Replica's user-facing words must stay plain, human and
 // free of AI-marketing clichés and decorative symbols. Scans the visible
 // text of index.html and every string literal in src/*.js, then asserts:
 //   - no emoji or pictographic symbols anywhere

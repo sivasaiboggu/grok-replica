@@ -1,9 +1,9 @@
-// Grok Replica — small, safe Markdown renderer.
+// Grok Replica - small, safe Markdown renderer.
 // Escapes HTML first, so model output can never inject markup.
 // Supports: fenced code blocks (with language label), inline code,
 // headings, bold, italic, links, unordered/ordered lists, blockquotes,
 // horizontal rules, paragraphs. Everything else stays plain text.
-// No dependencies. Pure functions — tested in tests/markdown.test.js.
+// No dependencies. Pure functions - tested in tests/markdown.test.js.
 
 export function escapeHtml(text) {
   return String(text)
@@ -22,7 +22,9 @@ let codeCounter = 0;
 export function extractCodeBlocks(text) {
   const blocks = [];
   codeCounter = 0;
-  const out = text.replace(/```(\w*)\n?([\s\S]*?)(?:```|$)/g, (_m, lang, code) => {
+  // The language is the full info string up to the end of the fence
+  // line, so names such as c++ and objective c stay intact.
+  const out = text.replace(/```([^\n]*)\n?([\s\S]*?)(?:```|$)/g, (_m, lang, code) => {
     const id = codeCounter++;
     blocks.push({ id, lang: (lang || '').trim(), code: code.replace(/\n$/, '') });
     return `${CODE_PLACEHOLDER}${id}\u0000`;
@@ -74,11 +76,15 @@ function renderBlock(chunk, blocks) {
     return restoreCodeBlocks(first, blocks);
   }
 
-  // headings
-  const heading = /^(#{1,3})\s+(.*)$/.exec(first);
+  // headings (h1 to h6); the lines after a heading are their own block,
+  // never dropped
+  const heading = /^(#{1,6})\s+(.*)$/.exec(first);
   if (heading) {
     const level = heading[1].length;
-    return `<h${level}>${renderInline(heading[2].trim())}</h${level}>`;
+    const head = `<h${level}>${renderInline(heading[2].trim())}</h${level}>`;
+    const rest = lines.slice(1).join('\n').trim();
+    if (!rest) return head;
+    return `${head}\n${renderBlock(rest, blocks)}`;
   }
 
   // horizontal rule
@@ -90,16 +96,24 @@ function renderBlock(chunk, blocks) {
     return `<blockquote>${renderInline(inner)}</blockquote>`;
   }
 
-  // lists (single-level)
-  const isUnordered = lines.every((l) => /^\s*[-*]\s+/.test(l));
-  const isOrdered = lines.every((l) => /^\s*\d+\.\s+/.test(l));
-  if (isUnordered || isOrdered) {
-    const tag = isUnordered ? 'ul' : 'ol';
-    const items = lines.map((l) => {
+  // lists (single-level); a list keeps only its leading run of list
+  // lines, and any plain text after it renders as its own block instead
+  // of turning the whole chunk into literal markers
+  const firstIsUnordered = /^\s*[-*]\s+/.test(lines[0]);
+  const firstIsOrdered = /^\s*\d+\.\s+/.test(lines[0]);
+  if (firstIsUnordered || firstIsOrdered) {
+    const tag = firstIsUnordered ? 'ul' : 'ol';
+    const itemRe = firstIsUnordered ? /^\s*[-*]\s+/ : /^\s*\d+\.\s+/;
+    let end = 0;
+    while (end < lines.length && itemRe.test(lines[end])) end++;
+    const items = lines.slice(0, end).map((l) => {
       const text = l.replace(/^\s*[-*]\s+/, '').replace(/^\s*\d+\.\s+/, '');
       return `<li>${renderInline(text)}</li>`;
     }).join('');
-    return `<${tag}>${items}</${tag}>`;
+    const listHtml = `<${tag}>${items}</${tag}>`;
+    const rest = lines.slice(end).join('\n').trim();
+    if (!rest) return listHtml;
+    return `${listHtml}\n${renderBlock(rest, blocks)}`;
   }
 
   // plain paragraph (soft line breaks become spaces, like chat apps)
