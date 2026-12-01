@@ -67,12 +67,12 @@ describe('wave 3 state-change motion', () => {
 
   it('fades the stop button in place and keeps it out of layout while hidden', () => {
     assert.ok(css.includes('@keyframes stop-in'));
-    assert.ok(/\.composer-stop \{[^}]*animation: stop-in 150ms ease;/.test(css));
+    assert.ok(/\.composer-stop \{[^}]*animation: stop-in 150ms var\(--ease\);/.test(css));
     assert.ok(css.includes('.composer-stop[hidden] { display: none; }'), 'hidden override for the stop button is gone');
   });
 
   it('steps the code-copy button color when it says Copied', () => {
-    assert.ok(/\.code-block-head button \{[^}]*transition: color 150ms ease, background-color 150ms ease;/.test(css));
+    assert.ok(/\.code-block-head button \{[^}]*transition: color 150ms var\(--ease\), background-color 150ms var\(--ease\);/.test(css));
     assert.ok(css.includes('.code-block-head button.copied { color: var(--text); }'));
     assert.ok(js.includes("btn.classList.add('copied');"), 'Copied state never adds the class');
     assert.ok(js.includes("btn.classList.remove('copied');"), 'Copied state never removes the class');
@@ -84,7 +84,7 @@ describe('wave 3 state-change motion', () => {
   });
 
   it('keeps the composer focus change to border-color only', () => {
-    assert.ok(/\.composer-box \{[^}]*transition: border-color 150ms ease;/.test(css));
+    assert.ok(/\.composer-box \{[^}]*transition: border-color 150ms var\(--ease\);/.test(css));
   });
 
   it('keeps the caret and the dots visible under reduced motion', () => {
@@ -94,13 +94,14 @@ describe('wave 3 state-change motion', () => {
   });
 
   it('keeps every corner radius on the stated scale', () => {
-    // Scale: pill 999, panel 16, surface 12, code 10, control 8.
+    // Wave 5 scale: tag 6, control 8, code 10, surface 12, panel 16,
+    // typing dots 50%. The pill step is gone; nothing is a full pill.
     // The composer radius token is 16px, the panel step.
-    const allowed = new Set(['999px', '16px', '12px', '10px', '8px', 'var(--composer-radius)']);
+    const allowed = new Set(['6px', '8px', '10px', '12px', '16px', '50%', 'var(--composer-radius)']);
     const found = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
     assert.ok(found.length > 0, 'no border-radius found at all');
     for (const value of found) {
-      assert.ok(allowed.has(value), `radius ${value} is outside the scale 999/16/12/10/8`);
+      assert.ok(allowed.has(value), `radius ${value} is outside the scale 6/8/10/12/16/50%`);
     }
   });
 });

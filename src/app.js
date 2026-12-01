@@ -73,9 +73,9 @@ let generationSeq = 0;
 let settingsReturnFocus = null;
 
 const SUGGESTIONS = [
-  'Explain recursion with a short example',
-  'Write a Python function that finds duplicates in a list',
-  'What is the difference between TCP and UDP?',
+  'Why does my recursion never stop',
+  'Find the bug in my Python loop',
+  'TCP vs UDP, in plain words',
 ];
 
 function persist() {
@@ -130,7 +130,7 @@ function renderSidebar() {
   if (list.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'sidebar-empty';
-    empty.textContent = 'No chats yet. Start one below - it saves here automatically.';
+    empty.textContent = 'No chats yet. New ones save here.';
     els.chatList.appendChild(empty);
     return;
   }
@@ -333,10 +333,10 @@ function emptyStateNode() {
   const hasKey = Boolean((state.settings.apiKey || '').trim());
   empty.innerHTML =
     '<div class="empty-mark" aria-hidden="true">G</div>' +
-    '<h1>Ask anything.</h1>' +
+    '<h1>What are you studying tonight</h1>' +
     (hasKey
-      ? '<p>Pick a suggestion or type your own question below.</p>'
-      : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away.</p>');
+      ? '<p>Pick a suggestion or type your own question below</p>'
+      : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away</p>');
   const chips = document.createElement('div');
   chips.className = 'chips';
   for (const s of SUGGESTIONS) {
@@ -352,6 +352,33 @@ function emptyStateNode() {
     chips.appendChild(chip);
   }
   empty.appendChild(chips);
+  // The desk itself, drawn in code: a night window with the moon, the
+  // desk line, the lamp, papers, a pencil and a mug. Flat shapes in the
+  // warm ramp, no gradients, no glow. The lamp shade is lamp amber, the
+  // same warm light as the send button and the streaming caret, because
+  // the lamp is what the amber means here. The scene is aria-hidden: the
+  // words above it carry the meaning.
+  const scene = document.createElement('div');
+  scene.className = 'empty-scene';
+  scene.setAttribute('aria-hidden', 'true');
+  scene.innerHTML =
+    '<svg viewBox="0 0 720 160" role="presentation">' +
+    '<rect x="48" y="16" width="120" height="88" fill="none" stroke="var(--border-strong)" />' +
+    '<line x1="108" y1="16" x2="108" y2="104" stroke="var(--border)" />' +
+    '<line x1="48" y1="60" x2="168" y2="60" stroke="var(--border)" />' +
+    '<circle cx="140" cy="40" r="10" fill="var(--text)" />' +
+    '<circle cx="72" cy="36" r="1.5" fill="var(--faint)" />' +
+    '<line x1="0" y1="132" x2="720" y2="132" stroke="var(--border-strong)" />' +
+    '<rect x="392" y="110" width="26" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
+    '<path d="M418 116h5a6 6 0 0 1 0 12h-5" fill="none" stroke="var(--border)" />' +
+    '<line x1="480" y1="132" x2="480" y2="84" stroke="var(--border-strong)" stroke-width="2" />' +
+    '<polygon points="462,84 498,84 490,60 470,60" fill="var(--accent)" />' +
+    '<rect x="470" y="128" width="20" height="4" fill="var(--border-strong)" />' +
+    '<rect x="540" y="118" width="76" height="14" fill="var(--surface-2)" stroke="var(--border)" />' +
+    '<rect x="548" y="106" width="76" height="14" fill="var(--surface)" stroke="var(--border)" />' +
+    '<line x1="636" y1="132" x2="660" y2="108" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" />' +
+    '</svg>';
+  empty.appendChild(scene);
   const link = empty.querySelector('#emptySettingsLink');
   if (link) link.addEventListener('click', (ev) => { ev.preventDefault(); openSettings(); });
   return empty;
@@ -390,7 +417,11 @@ function renderChat() {
   }
   const lastIndex = conv.messages.length - 1;
   conv.messages.forEach((msg, i) => {
-    els.chatRoot.appendChild(messageNode(conv, msg, i, i === lastIndex && msg.role === 'assistant'));
+    const node = messageNode(conv, msg, i, i === lastIndex && msg.role === 'assistant');
+    // Only the newest message enters. Opening a chat used to replay the
+    // fade and rise on the whole history at once.
+    if (i === lastIndex) node.classList.add('msg-enter');
+    els.chatRoot.appendChild(node);
   });
   updateSendState();
 }

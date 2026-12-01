@@ -56,7 +56,7 @@ describe('wave 4 type', () => {
   const tokens = JSON.parse(read('tokens.json'));
 
   it('uses IBM Plex Mono as the one typeface, and no other', () => {
-    assert.ok(html.includes('family=IBM+Plex+Mono:wght@400;500;600;700'), 'IBM Plex Mono is not loaded');
+    assert.ok(html.includes('family=IBM+Plex+Mono:wght@400;500;600'), 'IBM Plex Mono is not loaded');
     assert.ok(!/family=(Inter|JetBrains)|"Inter"|"JetBrains Mono"/.test(html + css), 'a second typeface is still loaded');
     assert.equal(tokens.design.type.text, 'IBM Plex Mono');
     assert.equal(tokens.design.type.mono, 'IBM Plex Mono');
@@ -105,9 +105,11 @@ describe('wave 4 motion', () => {
   const css = read('styles.css');
   const js = read('src/app.js');
 
-  it('slides the sidebar on the drawer curve, never a layout property', () => {
-    assert.ok(css.includes('--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);'), 'drawer easing token is missing');
-    assert.ok(/\.sidebar \{[^}]*transition: transform 250ms var\(--ease-drawer\)/.test(css), 'sidebar does not slide on the drawer curve');
+  it('slides the sidebar on the one ease curve, never a layout property', () => {
+    // Wave 5: one easing curve for everything, cubic-bezier(0.22, 1, 0.36, 1).
+    // The wave 4 drawer curve is gone with the other curves.
+    assert.ok(css.includes('--ease: cubic-bezier(0.22, 1, 0.36, 1);'), 'ease token is missing');
+    assert.ok(/\.sidebar \{[^}]*transition: transform 250ms var\(--ease\)/.test(css), 'sidebar does not slide on the ease curve');
     assert.ok(!css.includes('transition: all'), 'transition: all is back');
     assert.ok(!/transition:[^;]*(width|height|top|left)/.test(css), 'a layout property is being transitioned');
   });
@@ -116,7 +118,7 @@ describe('wave 4 motion', () => {
     // Motion-design Corporate band for a dialog is 200 to 400ms; 250ms
     // sits inside it, and the panel rises on the same 250ms.
     assert.ok(css.includes('@keyframes backdrop-in'), 'backdrop fade is missing');
-    assert.ok(/\.modal-backdrop\.open \{[^}]*animation: backdrop-in 250ms ease-out;/.test(css), 'backdrop does not fade on open');
+    assert.ok(/\.modal-backdrop\.open \{[^}]*animation: backdrop-in 250ms var\(--ease\);/.test(css), 'backdrop does not fade on open');
   });
 
   it('keeps the caret amber and the dots calm under reduced motion', () => {
@@ -131,11 +133,13 @@ describe('wave 4 motion', () => {
   });
 
   it('keeps every corner radius on the stated scale', () => {
-    const allowed = new Set(['999px', '16px', '12px', '10px', '8px', 'var(--composer-radius)']);
+    // Wave 5 scale: tag 6, control 8, code 10, surface 12, panel 16,
+    // typing dots 50%. The pill step is gone; nothing is a full pill.
+    const allowed = new Set(['6px', '8px', '10px', '12px', '16px', '50%', 'var(--composer-radius)']);
     const found = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
     assert.ok(found.length > 0, 'no border-radius found at all');
     for (const value of found) {
-      assert.ok(allowed.has(value), `radius ${value} is outside the scale 999/16/12/10/8`);
+      assert.ok(allowed.has(value), `radius ${value} is outside the scale 6/8/10/12/16/50%`);
     }
   });
 });
