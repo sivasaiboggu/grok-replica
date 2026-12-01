@@ -1,33 +1,32 @@
-/* Hallmark stamp: grok-replica console redesign, surface: absolute, floor rules applied. See docs/redesign/console/README.md. */
-/* Critique: dark minimal chat console. One centred column, hairline rules, no decoration that does no work. */
-/* Hallmark · waive 7b · pure black canvas and white text are the pinned identity in tokens.json · tinting the base would change the black canvas look */
-/* Hallmark · waive 24b · .code-block margin 0 0 14px is locked by the layout test exact string in tests/layout.test.js · changing it breaks the guard that keeps code blocks inside the column */
-/* Waivers: body overflow clip, the app shell scrolls internally; the composer fade is functional, not decorative; Inter stays as the product face. */
-/* Grok Replica - tokens (OKLCH with hex fallbacks) + layout.
-   Signature: the black page. Pure black canvas, hairline 1px rules,
-   one centered column, white text only. No gradients, no glows.
+/* Hallmark stamp: grok-replica wave 4, the late-night study desk, surface: absolute, floor rules applied. See docs/redesign/wave4/README.md. */
+/* Critique: warm dark chat console. One centred column, hairline rules, one lamp amber accent, IBM Plex Mono throughout. */
+/* Hallmark · waive 24b · .code-block margin 0 0 14px is locked by the layout test exact string in tests/layout.test.js, and .typing gap 6px is the dot spacing the wave 3 typing test locks in by class · the 4px scale would crowd the dots and changing the margin breaks the guard that keeps code blocks inside the column */
+/* Waivers: body overflow clip, the app shell scrolls internally; the composer fade is functional, not decorative; IBM Plex Mono is the one face the brief pins, mono is the material here, not a costume. */
+/* Grok Replica - tokens (hex, one warm family) + layout.
+   Signature: the late-night study desk. Warm dark brown-black canvas,
+   warm paper text, one lamp amber accent for the send action and the
+   streaming caret only. No gradients, no glows, no glass.
    Radius scale: 999 pill, 16 panels, 12 surfaces, 10 code blocks, 8 controls.
-   Accent: white only. Danger red is a status colour, never an action colour. */
+   Accent: lamp amber #D97706 only. Primary buttons are filled paper text.
+   Danger red is a status colour, never an action colour. */
 :root {
-  --bg: #000000;
-  --bg-oklch: oklch(0% 0.005 0);
-  --surface: #0d0d0d;
-  --surface-oklch: oklch(17.6% 0.005 0);
-  --surface-2: #141414;
-  --user-bubble: #1d1d1d;
-  --border: #232323;
-  --border-strong: #383838;
-  --text: #ededed;
-  --muted: #9a9a9a;
-  --faint: #767676;
-  --danger: #e5484d;
-  --accent: #ffffff;
-  --accent-hover: #d9d9d9;
-  --on-accent: #000000;
-  --code-bg: #0f0f0f;
-  --overlay: rgba(0, 0, 0, 0.6);
-  --scrim-bg: rgba(0, 0, 0, 0.55);
-  --shadow-drawer: 0 0 40px rgba(0, 0, 0, 0.5);
+  --bg: #171512;
+  --surface: #201d19;
+  --surface-2: #2a261f;
+  --user-bubble: #2a261f;
+  --border: #332e27;
+  --border-strong: #4a4234;
+  --text: #ede6d6;
+  --muted: #a39a8a;
+  --faint: #8d8375;
+  --danger: #ef5350;
+  --accent: #d97706;
+  --accent-hover: #e8890c;
+  --on-accent: #171512;
+  --code-bg: #1a1713;
+  --overlay: rgba(12, 10, 7, 0.65);
+  --scrim-bg: rgba(12, 10, 7, 0.55);
+  --shadow-drawer: 0 8px 40px rgba(0, 0, 0, 0.5);
   --radius: 12px;
   --radius-panel: 16px;
   --radius-surface: 12px;
@@ -37,34 +36,38 @@
   --sidebar-w: 280px;
   --column-w: 768px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --font-text: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 [data-theme="light"] {
-  --bg: #ffffff;
-  --bg-oklch: oklch(100% 0.005 0);
-  --surface: #f7f7f5;
-  --surface-oklch: oklch(97.5% 0.002 100);
-  --surface-2: #efefed;
-  --user-bubble: #efefed;
-  --border: #e5e5e2;
-  --border-strong: #cfcfca;
-  --text: #111111;
-  --muted: #6f6f6b;
-  --faint: #767670;
-  --danger: #c92a2e;
-  --accent: #111111;
-  --accent-hover: #2e2e2e;
-  --on-accent: #ffffff;
-  --code-bg: #f2f2f0;
+  --bg: #f3ede2;
+  --surface: #eae2d2;
+  --surface-2: #e0d5be;
+  --user-bubble: #e7decb;
+  --border: #d8cdb8;
+  --border-strong: #bfae8e;
+  --text: #2a251e;
+  --muted: #6e6455;
+  --faint: #6b6151;
+  --danger: #b42318;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --on-accent: #171512;
+  --code-bg: #efe7d6;
 }
 
 * { box-sizing: border-box; }
 
 html, body { height: 100%; }
 
-html { overflow-x: clip; }
+html {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
 
 body {
   margin: 0;
@@ -75,11 +78,20 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow: clip;
+  overscroll-behavior: none;
 }
 
 .noscript-note { padding: 16px; text-align: center; font-size: 14px; color: var(--muted); }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+/* Taps fire at once and never flash grey: touch-action kills the 300ms
+   wait, and the tap highlight is replaced by real :active feedback. */
+button, a, [role="button"] { touch-action: manipulation; }
+button, [role="button"], .chip {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 input, textarea, select { font: inherit; color: inherit; }
 a { color: inherit; }
 ::selection { background: var(--text); color: var(--bg); }
@@ -96,7 +108,7 @@ a { color: inherit; }
   border-right: 1px solid var(--border);
   background: var(--bg);
   z-index: 30;
-  transition: transform 200ms ease, opacity 200ms ease;
+  transition: transform 250ms var(--ease-drawer), opacity 200ms ease;
 }
 .sidebar-head {
   display: flex;
@@ -124,7 +136,6 @@ a { color: inherit; }
   color: var(--muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
-.icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .icon-btn:focus-visible, .btn:focus-visible, .new-chat-btn:focus-visible,
 .composer-send:focus-visible, .composer-stop:focus-visible, .chip:focus-visible,
 .share-btn:focus-visible, .sidebar-item:focus-visible,
@@ -149,9 +160,8 @@ select:focus-visible, a:focus-visible {
   font-size: 14px;
   font-weight: 550;
   text-align: left;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 100ms var(--ease-out);
 }
-.new-chat-btn:hover { border-color: var(--border-strong); background: var(--surface); }
 .new-chat-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .new-chat-btn kbd {
   margin-left: auto;
@@ -175,6 +185,7 @@ select:focus-visible, a:focus-visible {
 .sidebar-list {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0 8px 12px;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
@@ -199,7 +210,6 @@ select:focus-visible, a:focus-visible {
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 }
-.sidebar-item:hover { background: var(--surface); color: var(--text); }
 .sidebar-item.active { background: var(--surface-2); color: var(--text); }
 .sidebar-item-title {
   flex: 1;
@@ -219,7 +229,6 @@ select:focus-visible, a:focus-visible {
   outline: none;
 }
 .sidebar-item-actions { display: none; align-items: center; gap: 2px; flex: 0 0 auto; }
-.sidebar-item:hover .sidebar-item-actions,
 .sidebar-item:focus-within .sidebar-item-actions { display: inline-flex; }
 .sidebar-item-actions button {
   display: inline-flex;
@@ -230,7 +239,6 @@ select:focus-visible, a:focus-visible {
   border-radius: 8px;
   color: var(--faint);
 }
-.sidebar-item-actions button:hover { background: var(--border); color: var(--text); }
 .sidebar-item-actions button svg { width: 14px; height: 14px; }
 .sidebar-item-actions .confirm-delete { color: var(--danger); width: auto; padding: 0 8px; font-size: 12px; }
 
@@ -255,7 +263,6 @@ select:focus-visible, a:focus-visible {
   text-align: left;
   transition: background-color 150ms ease, color 150ms ease;
 }
-.sidebar-foot button:hover { background: var(--surface); color: var(--text); }
 .sidebar-foot button svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .key-state { font-size: 12px; color: var(--faint); padding: 2px 8px 0; }
 .key-state.ok { color: var(--muted); }
@@ -267,24 +274,23 @@ select:focus-visible, a:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
   border-bottom: 1px solid var(--border);
   min-height: 57px;
 }
 .topbar .menu-btn { display: none; }
-.model-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* The topbar names the open chat in plain words. The model name lives in
+   Settings only, so the topbar never shows it. */
+.chat-title {
   font-size: 14px;
   font-weight: 600;
+  color: var(--muted);
   padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  transition: background-color 150ms ease;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.model-label { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; }
 .modal .model-line { font-size: 14px; margin: 0 0 8px; }
 .topbar-spacer { flex: 1; }
 .topbar .share-btn {
@@ -294,14 +300,13 @@ select:focus-visible, a:focus-visible {
   border-radius: 8px;
   border: 1px solid var(--border);
 }
-.topbar .share-btn:hover { color: var(--text); border-color: var(--border-strong); }
 
 /* ---------- chat ---------- */
 /* The message list renders into #chatRoot, not a .chat element - the
    column rules have to name it, or the column has no max-width, no
    centering and no gutter, and a code block runs edge to edge on a
    phone with its long lines sliced at the screen. */
-.chat-scroll { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.chat-scroll { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .chat, #chatRoot { max-width: var(--column-w); margin: 0 auto; padding: 24px 24px 16px; }
 
 .msg { margin: 0 0 28px; min-width: 0; animation: msg-in 200ms var(--ease-out); }
@@ -362,7 +367,7 @@ select:focus-visible, a:focus-visible {
   font-size: 0.86em;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 8px;
   padding: 0 4px;
 }
 .code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; max-width: 100%; min-width: 0; }
@@ -388,8 +393,9 @@ select:focus-visible, a:focus-visible {
   color: var(--muted);
   padding: 4px 8px;
   border-radius: 8px;
+  transition: color 150ms ease, background-color 150ms ease;
 }
-.code-block-head button:hover { color: var(--text); background: var(--surface-2); }
+.code-block-head button.copied { color: var(--text); }
 .code-block-head button svg { width: 13px; height: 13px; }
 .code-block pre {
   margin: 0;
@@ -414,7 +420,6 @@ select:focus-visible, a:focus-visible {
   border-radius: 8px;
   transition: color 150ms ease, background-color 150ms ease;
 }
-.msg-actions button:hover { color: var(--text); background: var(--surface); }
 .msg-actions button svg { width: 14px; height: 14px; }
 .msg-usage { font-size: 12px; color: var(--faint); margin-left: 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
@@ -443,7 +448,32 @@ select:focus-visible, a:focus-visible {
   text-underline-offset: 3px;
 }
 
-.typing { font-size: 15.5px; color: var(--muted); padding: 8px 0; }
+.typing { display: flex; align-items: center; gap: 6px; padding: 12px 0; }
+/* unslop-anything-ignore status-dot: these dots show live generation state with an accessible name, not decoration. They stop the moment reply text arrives. */
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  animation: typing-dot 1.2s ease infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+
+/* The streaming caret: one lamp amber block at the end of a live reply, blinking
+   530ms on, 530ms off, removed the moment the reply is done. Amber is the
+   one accent, and the caret is one of its two uses, the other is Send. */
+.stream-caret {
+  display: inline-block;
+  width: 9px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: caret-blink 1060ms steps(1, end) infinite;
+}
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* ---------- empty state ---------- */
 .empty { max-width: var(--column-w); margin: 0 auto; padding: 96px 24px 16px; text-align: left; }
@@ -469,9 +499,8 @@ select:focus-visible, a:focus-visible {
   padding: 8px 16px;
   font-size: 13.5px;
   color: var(--muted);
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 100ms var(--ease-out);
 }
-.chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
 
 .key-needed {
   border: 1px solid var(--border-strong);
@@ -487,7 +516,7 @@ select:focus-visible, a:focus-visible {
 .key-needed .btn { margin-right: 8px; }
 
 /* ---------- composer ---------- */
-.composer-wrap { padding: 0 24px 12px; background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.composer-wrap { padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, transparent); }
 .composer { max-width: var(--column-w); margin: 0 auto; }
 .composer-box {
   border: 1px solid var(--border-strong);
@@ -519,12 +548,11 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
   transition: background 150ms ease, transform 150ms var(--ease-out);
 }
-.composer-send:hover:not(:disabled) { background: var(--accent-hover); }
 .composer-send:active { transform: scale(0.96); }
 .composer-send:disabled { background: var(--border); color: var(--text); cursor: not-allowed; }
 .composer-send svg { width: 16px; height: 16px; }
@@ -534,12 +562,13 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
   color: var(--text);
+  animation: stop-in 150ms ease;
 }
+@keyframes stop-in { from { opacity: 0; } to { opacity: 1; } }
 .composer-stop[hidden] { display: none; }
-.composer-stop:hover { background: var(--surface-2); }
 .composer-stop svg { width: 13px; height: 13px; }
 .composer-foot {
   text-align: center;
@@ -559,13 +588,16 @@ select:focus-visible, a:focus-visible {
   padding: 8px 16px;
   font-size: 13.5px;
   font-weight: 600;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 100ms var(--ease-out);
 }
-.btn:hover { background: var(--surface-2); }
-.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.btn.primary:hover { opacity: 0.88; background: var(--accent); }
+/* Primary buttons are filled warm paper, not amber: the brief keeps lamp
+   amber for the send action and the streaming caret only. */
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn.danger { color: var(--danger); border-color: var(--danger); }
-.btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+/* Press feedback on every input type, not just the mouse: a tap answers
+   the moment the finger lands, at 100ms on the same ease-out curve. */
+.new-chat-btn:active, .chip:active, .btn:active { transform: scale(0.97); }
 
 /* ---------- modal ---------- */
 .modal-backdrop {
@@ -578,7 +610,8 @@ select:focus-visible, a:focus-visible {
   padding: 10vh 16px 16px;
   z-index: 50;
 }
-.modal-backdrop.open { display: flex; }
+.modal-backdrop.open { display: flex; animation: backdrop-in 250ms ease-out; }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 .modal {
   width: 100%;
   max-width: 520px;
@@ -586,7 +619,7 @@ select:focus-visible, a:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 20px;
-  animation: msg-in 180ms var(--ease-out);
+  animation: msg-in 250ms var(--ease-out);
 }
 .modal h2 { font-size: 18px; margin: 0 0 4px; letter-spacing: -0.02em; text-wrap: balance; }
 .modal .modal-sub { font-size: 14px; color: var(--muted); margin: 0 0 16px; line-height: 1.55; }
@@ -618,7 +651,7 @@ select:focus-visible, a:focus-visible {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 92px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%) translateY(8px);
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
@@ -628,7 +661,7 @@ select:focus-visible, a:focus-visible {
   border-radius: 999px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
   z-index: 60;
   max-width: calc(100vw - 32px);
   text-align: center;
@@ -639,6 +672,31 @@ select:focus-visible, a:focus-visible {
 
 /* The sidebar close button is only for the mobile drawer. */
 #closeSidebarBtn { display: none; }
+
+/* Hover styles live behind a capability gate (mobile-native, review-animations standard 8): on touch screens a tap fakes a hover and leaves it stuck. Touch users get :active feedback instead. */
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .new-chat-btn:hover { border-color: var(--border-strong); background: var(--surface); }
+  .sidebar-item:hover { background: var(--surface); color: var(--text); }
+  .sidebar-item:hover .sidebar-item-actions { display: inline-flex; }
+  .sidebar-item-actions button:hover { background: var(--border); color: var(--text); }
+  .sidebar-foot button:hover { background: var(--surface); color: var(--text); }
+  .topbar .share-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .code-block-head button:hover { color: var(--text); background: var(--surface-2); }
+  .msg-actions button:hover { color: var(--text); background: var(--surface); }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
+  .composer-send:hover:not(:disabled) { background: var(--accent-hover); }
+  .composer-stop:hover { background: var(--surface-2); }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary:hover { opacity: 0.88; background: var(--text); }
+  .btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+}
+
+/* Touch screens: inputs below 16px make iOS Safari zoom the page on
+   focus and never zoom back out. Size them up where it matters. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px; }
+}
 
 /* ---------- mobile ---------- */
 @media (max-width: 768px) {
@@ -668,7 +726,7 @@ select:focus-visible, a:focus-visible {
   .chat, #chatRoot { padding: 16px 16px 12px; }
   .empty { padding: 48px 16px 12px; }
   .empty h1 { font-size: 26px; }
-  .composer-wrap { padding: 0 12px 8px; }
+  .composer-wrap { padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)); }
   .msg-user-bubble { max-width: 92%; }
   .composer-hint { display: none; }
   .new-chat-btn kbd { display: none; }
@@ -676,4 +734,8 @@ select:focus-visible, a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  /* The blanket rule above shortens animations; these two must also stay
+     visible, not freeze on a hidden keyframe. */
+  .stream-caret { animation: none; opacity: 1; }
+  .typing-dot { animation: none; opacity: 1; }
 }

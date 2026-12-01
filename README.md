@@ -1,8 +1,9 @@
 # Grok Replica
 
-A study clone of a Grok-style chat app. Dark, minimal, fast - pure black
-canvas, hairline rules, one centered column. It is **not Grok and not xAI**,
-and it says so on every screen.
+A study clone of a Grok-style chat app. Warm dark, minimal, fast - a
+late-night study desk: warm brown-black canvas, warm paper text, one
+lamp amber accent, IBM Plex Mono throughout, one centered column. It
+is **not Grok and not xAI**, and it says so on every screen.
 
 Replies come from **Google Gemini**, using your own free API key. The app
 ships with no key and never fakes a reply: without a key it tells you

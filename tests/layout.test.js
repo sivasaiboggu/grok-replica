@@ -77,7 +77,7 @@ describe('layout guards', () => {
     const ids = [
       'sidebar', 'scrim', 'menuBtn', 'closeSidebarBtn', 'wordmark',
       'newChatBtn', 'searchInput', 'chatList', 'settingsBtn', 'themeBtn',
-      'themeBtnLabel', 'keyState', 'modelLabel', 'copyChatBtn',
+      'themeBtnLabel', 'keyState', 'chatTitle', 'copyChatBtn',
       'chatScroll', 'chatRoot', 'composerInput', 'sendBtn', 'stopBtn',
       'settingsModal', 'apiKeyInput', 'toggleKeyVisibility',
       'saveSettingsBtn', 'clearDataBtn', 'toast',
@@ -97,13 +97,18 @@ describe('layout guards', () => {
     assert.deepEqual(scripts, ['src/app.js']);
   });
 
-  it('shows the one live model as a label, not a picker of dead models', () => {
-    // Only one model is live, so a picker would offer a choice that
-    // does not exist. The topbar and Settings both name it plainly.
-    assert.ok(html.includes('id="modelLabel"'), 'model label missing');
-    assert.ok(html.includes('Gemini 3.8 Flash'), 'model label does not name the live model');
+  it('shows the open chat title in the topbar, never the model name', () => {
+    // Wave 4: the model name lives in Settings only. The topbar names
+    // the open chat in plain words, so the screen never shows a model
+    // name or any technical label.
+    assert.ok(html.includes('id="chatTitle"'), 'chat title missing from the topbar');
+    const topbar = html.slice(html.indexOf('<header class="topbar">'), html.indexOf('</header>'));
+    assert.ok(!/Gemini|gemini|model/i.test(topbar), 'topbar still names a model');
+    assert.ok(!html.includes('id="modelLabel"'), 'old model label still in the page');
     assert.ok(!html.includes('id="modelSelect"'), 'dead model picker still in the page');
     assert.ok(!html.includes('id="settingsModelSelect"'), 'dead settings model picker still in the page');
+    // Settings still names the one live model plainly, in plain words.
+    assert.ok(html.includes('Gemini 3.8 Flash'), 'Settings no longer names the live model');
     assert.ok(!/gemini-2\.5|gemini-2\.0/.test(html), 'retired model name still in the page');
     assert.equal(MODELS.length, 1, 'more than one model offered');
     assert.equal(MODELS[0].id, 'gemini-3.8-flash');

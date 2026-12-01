@@ -8,7 +8,7 @@ import {
   deleteConversation, searchConversations, sortConversations,
   loadState, saveState, clearState,
 } from './store.js';
-import { streamReply, modelLabel, formatUsage, GeminiError } from './gemini.js';
+import { streamReply, formatUsage, GeminiError } from './gemini.js';
 import { copyText } from './clipboard.js';
 import { conversationToMarkdown } from './share.js';
 import { looksLikeGeminiKey } from './keycheck.js';
@@ -28,7 +28,7 @@ const els = {
   themeBtn: $('#themeBtn'),
   themeBtnLabel: $('#themeBtnLabel'),
   keyState: $('#keyState'),
-  modelLabel: $('#modelLabel'),
+  chatTitle: $('#chatTitle'),
   copyChatBtn: $('#copyChatBtn'),
   chatScroll: $('#chatScroll'),
   chatRoot: $('#chatRoot'),
@@ -94,14 +94,14 @@ function showToast(text) {
 function applyTheme() {
   const theme = state.settings.theme || 'dark';
   document.documentElement.setAttribute('data-theme', theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171512' : '#f3ede2');
   els.themeBtnLabel.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
 function renderKeyState() {
   const key = (state.settings.apiKey || '').trim();
   if (key) {
-    els.keyState.textContent = `Key saved · ${modelLabel(state.settings.model)}`;
+    els.keyState.textContent = 'Key saved';
     els.keyState.classList.add('ok');
   } else {
     els.keyState.textContent = 'No API key set';
@@ -109,9 +109,18 @@ function renderKeyState() {
   }
 }
 
+// The topbar names the open chat in plain words. The model name lives in
+// Settings only, so this never shows it.
+function updateChatTitle() {
+  const conv = getActive(state);
+  els.chatTitle.textContent = (conv && conv.title) || 'New chat';
+  els.chatTitle.title = (conv && conv.title) || 'New chat';
+}
+
 // ---------- sidebar ----------
 
 function renderSidebar() {
+  updateChatTitle();
   const query = els.searchInput.value || '';
   const list = sortConversations(state);
   const filtered = searchConversations(state, query);
@@ -326,8 +335,8 @@ function emptyStateNode() {
     '<div class="empty-mark" aria-hidden="true">G</div>' +
     '<h1>Ask anything.</h1>' +
     (hasKey
-      ? '<p>Replies come from Google Gemini with your own free key. Pick a suggestion or type your own question below.</p>'
-      : '<p>Replies come from Google Gemini with your own free key. Add the key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away.</p>');
+      ? '<p>Pick a suggestion or type your own question below.</p>'
+      : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away.</p>');
   const chips = document.createElement('div');
   chips.className = 'chips';
   for (const s of SUGGESTIONS) {
@@ -353,7 +362,7 @@ function keyNeededNode() {
   box.className = 'key-needed';
   box.innerHTML =
     '<strong>An API key is needed to chat.</strong>' +
-    '<p>This app has no key of its own and never fakes a reply. Paste your free Gemini key in Settings - it stays in this browser.</p>';
+    '<p>This app has no key of its own and never fakes a reply. Paste your free key in Settings - it stays in this browser.</p>';
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
   openBtn.className = 'btn primary';
@@ -371,6 +380,7 @@ function keyNeededNode() {
 }
 
 function renderChat() {
+  updateChatTitle();
   const conv = getActive(state);
   els.chatRoot.innerHTML = '';
   if (!conv || conv.messages.length === 0) {
@@ -389,6 +399,18 @@ function scrollToBottom(force = false) {
   const el = els.chatScroll;
   const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
   if (force || nearBottom) el.scrollTop = el.scrollHeight;
+}
+
+// The streaming caret: one lamp amber block at the end of the live reply body.
+// It is re-appended after every token render (rendering replaces the
+// body content) and disappears when the reply is done, because the final
+// render rebuilds the message without it.
+function appendCaret(bodyEl) {
+  if (!bodyEl) return;
+  const caret = document.createElement('span');
+  caret.className = 'stream-caret';
+  caret.setAttribute('aria-hidden', 'true');
+  bodyEl.appendChild(caret);
 }
 
 // ---------- sending ----------
@@ -438,7 +460,8 @@ async function sendMessage(text) {
   const bodyEl = els.chatRoot.querySelector(`[data-msg-index="${conv.messages.length - 1}"] .msg-body`);
   const typing = document.createElement('div');
   typing.className = 'typing';
-  typing.textContent = 'Thinking…';
+  typing.setAttribute('aria-label', 'Thinking');
+  typing.innerHTML = '<span class="typing-dot" aria-hidden="true"></span><span class="typing-dot" aria-hidden="true"></span><span class="typing-dot" aria-hidden="true"></span>';
   if (bodyEl) bodyEl.appendChild(typing);
 
   generating = true;
@@ -463,6 +486,7 @@ async function sendMessage(text) {
         assistantMsg.text = soFar;
         if (isCurrent() && bodyEl) {
           bodyEl.innerHTML = renderMarkdown(soFar);
+          appendCaret(bodyEl);
           scrollToBottom();
         }
       },
@@ -473,7 +497,7 @@ async function sendMessage(text) {
     assistantMsg.error = null;
     assistantMsg.stopped = false;
     if (truncated) {
-      showToast('Older turns were left out of this reply so it stays within the model\u2019s context.');
+      showToast('Older turns were left out of this reply.');
     }
   } catch (err) {
     if (err && err.name === 'AbortError') {
@@ -527,6 +551,11 @@ async function regenerate(conv) {
   persist();
   renderChat();
   const bodyEl = els.chatRoot.querySelector(`[data-msg-index="${conv.messages.length - 1}"] .msg-body`);
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.setAttribute('aria-label', 'Thinking');
+  typing.innerHTML = '<span class="typing-dot" aria-hidden="true"></span><span class="typing-dot" aria-hidden="true"></span><span class="typing-dot" aria-hidden="true"></span>';
+  if (bodyEl) bodyEl.appendChild(typing);
   generating = true;
   abortController = new AbortController();
   updateSendState();
@@ -543,7 +572,7 @@ async function regenerate(conv) {
       signal: abortController.signal,
       onToken: (soFar) => {
         assistantMsg.text = soFar;
-        if (isCurrent() && bodyEl) { bodyEl.innerHTML = renderMarkdown(soFar); scrollToBottom(); }
+        if (isCurrent() && bodyEl) { bodyEl.innerHTML = renderMarkdown(soFar); appendCaret(bodyEl); scrollToBottom(); }
       },
     });
     assistantMsg.text = full;
@@ -551,7 +580,7 @@ async function regenerate(conv) {
     assistantMsg.error = null;
     assistantMsg.stopped = false;
     if (truncated) {
-      showToast('Older turns were left out of this reply so it stays within the model\u2019s context.');
+      showToast('Older turns were left out of this reply.');
     }
   } catch (err) {
     if (err && err.name === 'AbortError') {
@@ -723,7 +752,8 @@ els.chatRoot.addEventListener('click', async (ev) => {
   const ok = await copyText(block.code);
   const original = btn.innerHTML;
   btn.textContent = ok ? 'Copied' : 'Copy failed';
-  setTimeout(() => { btn.innerHTML = original; }, 1500);
+  btn.classList.add('copied');
+  setTimeout(() => { btn.innerHTML = original; btn.classList.remove('copied'); }, 1500);
 });
 
 document.addEventListener('keydown', (ev) => {
@@ -749,8 +779,7 @@ function init() {
   else if (!getActive(state) && state.conversations.length > 0) {
     state.activeId = sortConversations(state)[0].id;
   }
-  // The model label comes from the one source of truth, not a copy.
-  els.modelLabel.textContent = modelLabel(state.settings.model);
+  // The topbar shows the open chat title, set by updateChatTitle.
   applyTheme();
   renderKeyState();
   renderSidebar();

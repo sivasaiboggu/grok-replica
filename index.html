@@ -2,14 +2,16 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app. Chat with Gemini using your own free API key. Not affiliated with xAI.">
-<meta name="theme-color" content="#000000">
+<!-- impeccable-disable overused-font: the brief pins IBM Plex Mono as the one typeface for the whole console, a study console in mono -->
+<!-- impeccable-disable pulsing-dot: the three dots show live generation state with an accessible name and stop the moment reply text arrives -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app. Chat with your own free API key. Not affiliated with xAI.">
+<meta name="theme-color" content="#171512">
 <title>Grok Replica</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171512'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' fill='%23ede6d6' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -36,7 +38,7 @@
     </button>
 
     <div class="sidebar-search">
-      <input type="search" id="searchInput" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      <input type="search" id="searchInput" placeholder="Search chats" aria-label="Search chats" autocomplete="off" enterkeyhint="search">
     </div>
 
     <nav class="sidebar-list" id="chatList" aria-label="Chat history"></nav>
@@ -60,9 +62,7 @@
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" title="Open sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="model-picker" title="Model: replies come from Google Gemini">
-        <span class="model-label" id="modelLabel">Gemini 3.8 Flash</span>
-      </div>
+      <div class="chat-title" id="chatTitle">New chat</div>
       <div class="topbar-spacer"></div>
       <button class="share-btn" id="copyChatBtn" title="Copy this chat as Markdown">Share</button>
     </header>
@@ -74,9 +74,9 @@
     <div class="composer-wrap">
       <div class="composer">
         <div class="composer-box">
-          <textarea id="composerInput" rows="1" placeholder="Ask anything" aria-label="Message" maxlength="20000"></textarea>
+          <textarea id="composerInput" rows="1" placeholder="Ask anything" aria-label="Message" maxlength="20000" enterkeyhint="send"></textarea>
           <div class="composer-row">
-            <span class="composer-hint">Enter to send &middot; Shift+Enter for a new line</span>
+            <span class="composer-hint">Enter sends, Shift+Enter adds a line</span>
             <span class="spacer"></span>
             <button class="composer-stop" id="stopBtn" hidden aria-label="Stop generating" title="Stop generating">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
@@ -86,7 +86,7 @@
             </button>
           </div>
         </div>
-        <div class="composer-foot">Study clone for learning - not affiliated with xAI. Replies come from Google Gemini with your own free key. Your key stays in this browser.</div>
+        <div class="composer-foot">Study clone for learning, not affiliated with xAI. Your key stays in this browser.</div>
       </div>
     </div>
   </main>
@@ -96,7 +96,7 @@
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
     <h2 id="settingsTitle">Settings</h2>
-    <p class="modal-sub">Replies come from Google Gemini. Paste your own free API key - it is stored only in this browser, never sent anywhere except to Google's API.</p>
+    <p class="modal-sub">Replies come from Google Gemini. Paste your own free API key - it is stored only in this browser, never sent anywhere except to Google’s API.</p>
 
     <label for="apiKeyInput">Gemini API key</label>
     <div class="key-row">
@@ -116,8 +116,8 @@
 
     <hr>
     <div class="about">
-      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the dark, minimal look are a nod to grok.com - the code, the words and the replies are this project's own.</p>
-      <p>Nothing you type leaves this browser except the messages you send to Google Gemini, using your key. Chats live in this browser's local storage. Erasing them removes them for good.</p>
+      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the warm, minimal look are a nod to grok.com - the code, the words and the replies are this project’s own.</p>
+      <p>Nothing you type leaves this browser except the messages you send to Google Gemini, using your key. Chats live in this browser’s local storage. Erasing them removes them for good.</p>
     </div>
   </div>
 </div>
