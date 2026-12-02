@@ -23,8 +23,11 @@
   <aside class="sidebar" id="sidebar" aria-label="Conversations">
     <div class="sidebar-head">
       <a class="wordmark" href="#" id="wordmark" title="Grok Replica - home">
-        <span class="wordmark-name">Grok Replica</span>
-        <span class="wordmark-tag">Study clone</span>
+        <span class="wordmark-mark" aria-hidden="true">G</span>
+        <span class="wordmark-words">
+          <span class="wordmark-name">Grok Replica</span>
+          <span class="wordmark-tag">Study clone</span>
+        </span>
       </a>
       <button class="icon-btn" id="closeSidebarBtn" aria-label="Close sidebar" title="Close sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -62,9 +65,13 @@
       <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" title="Open sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
+      <span class="topbar-mark" aria-hidden="true">G</span>
       <div class="chat-title" id="chatTitle">New chat</div>
       <div class="topbar-spacer"></div>
-      <button class="share-btn" id="copyChatBtn" title="Copy this chat as Markdown">Share</button>
+      <button class="share-btn" id="copyChatBtn" title="Copy this chat as Markdown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        Share
+      </button>
     </header>
 
     <div class="chat-scroll" id="chatScroll">
@@ -95,7 +102,10 @@
 <!-- Settings modal -->
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal">
-    <h2 id="settingsTitle">Settings</h2>
+    <div class="modal-head">
+      <span class="modal-mark" aria-hidden="true">G</span>
+      <h2 id="settingsTitle">Settings</h2>
+    </div>
     <p class="modal-sub">Replies come from Google Gemini. Paste your own free API key - it is stored only in this browser, never sent anywhere except to Google’s API.</p>
 
     <label for="apiKeyInput">Gemini API key</label>
@@ -116,7 +126,7 @@
 
     <hr>
     <div class="about">
-      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the warm, minimal look are a nod to grok.com - the code, the words and the replies are this project’s own.</p>
+      <p><strong>About this app.</strong> Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either. The name and the warm, minimal look are a nod to grok.com - the code, the words and the replies are this project’s own. <a href="about.html">Read more about it</a>.</p>
       <p>Nothing you type leaves this browser except the messages you send to Google Gemini, using your key. Chats live in this browser’s local storage. Erasing them removes them for good.</p>
     </div>
   </div>

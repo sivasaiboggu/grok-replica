@@ -31,7 +31,10 @@ surface 2 #2A261F, border #332E27, border strong #4A4234, text
 #EAE2D2, surface 2 #E0D5BE, text #2A251E, muted #6E6455, faint
 #6B6151. Lamp amber #D97706 is the one accent, used in the chrome
 only for the send button and the streaming caret, and in the scene
-only for the lamp shade. Danger red #EF5350 dark / #B42318 light is a
+only for the lamp shade. Moon tokens: dark `--moon: #EDE6D6;
+--moon-ring: #4A4234;`, light `--moon: #EAE2D2; --moon-ring:
+#BFAE8E;`, so the moon is a pale disc with a hairline ring in both
+themes. Danger red #EF5350 dark / #B42318 light is a
 status colour only. No gradients except the functional composer fade.
 No glow, no second hue.
 
@@ -63,7 +66,12 @@ message entrance 320ms, drawer and modal 400ms, toast 280ms, sky
 settle 900ms, stars fade in once over 900ms, staggered 0 to 400ms,
 then stop. The empty state arrives in a short staged entrance:
 mark, headline, support line, suggestions, scene, composer, each
-rising a little and settling. Nothing loops except the live typing
+rising a little and settling. The entrance plays only on the first
+empty state of a session, via the session flag
+`grok-replica-empty-played`; later visits open straight onto the
+desk. Behind the empty state, a seeded lamplight flow (seed 7,
+thin warm lines, low and quiet, never across the words) drifts
+slowly and bends away from the pointer. Nothing loops except the live typing
 dots and the streaming caret, which are live state, not decoration.
 Reduced motion: everything still, stars already lit.
 
@@ -96,7 +104,11 @@ film opening: it shows the product's world, the desk at midnight,
 with one headline that says what life is like with the product
 ("What are you studying tonight"), one line of support, three
 suggestions in plain words, and the night-desk scene as the first
-thing that moves.
+thing that moves. The About page (`about.html`, linked from
+Settings) carries the same world further: the lamplight hero with
+live seed, speed, line count, and tone controls, and a Three.js
+lamp orb scroll story in three steps (ask, read, keep going),
+turning only in step one and still in the two calm steps.
 
 ## Step 6. Product screens
 

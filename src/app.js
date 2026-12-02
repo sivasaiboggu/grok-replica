@@ -10,6 +10,7 @@ import {
 } from './store.js';
 import { streamReply, formatUsage, GeminiError } from './gemini.js';
 import { copyText } from './clipboard.js';
+import { mountLamplight, LAMPLIGHT_SEED } from './lamplight.js';
 import { conversationToMarkdown } from './share.js';
 import { looksLikeGeminiKey } from './keycheck.js';
 
@@ -252,6 +253,10 @@ function messageNode(conv, msg, index, isLast) {
   const wrap = document.createElement('div');
   if (msg.role === 'user') {
     wrap.className = 'msg msg-user';
+    const label = document.createElement('div');
+    label.className = 'msg-user-label';
+    label.textContent = 'You';
+    wrap.appendChild(label);
     const bubble = document.createElement('div');
     bubble.className = 'msg-user-bubble';
     bubble.textContent = msg.text;
@@ -330,6 +335,16 @@ function messageNode(conv, msg, index, isLast) {
 function emptyStateNode() {
   const empty = document.createElement('div');
   empty.className = 'empty';
+  // The opening plays once per visit. Later empty states in the same
+  // session open straight onto the desk, with no replayed entrance.
+  let played = false;
+  try { played = sessionStorage.getItem('grok-replica-empty-played') === '1'; } catch (err) { /* stay on the staged entrance */ }
+  if (played) {
+    empty.classList.add('played');
+    document.querySelector('.composer-wrap')?.classList.add('played');
+  } else {
+    try { sessionStorage.setItem('grok-replica-empty-played', '1'); } catch (err) { /* the entrance simply plays again */ }
+  }
   const hasKey = Boolean((state.settings.apiKey || '').trim());
   empty.innerHTML =
     '<div class="empty-mark" aria-hidden="true">G</div>' +
@@ -338,19 +353,26 @@ function emptyStateNode() {
       ? '<p>Pick one below, or ask it in your own words</p>'
       : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a>. It takes a minute and it costs nothing. Then ask away</p>');
   const chips = document.createElement('div');
-  chips.className = 'chips';
-  for (const s of SUGGESTIONS) {
+  chips.className = 'tonight-list';
+  SUGGESTIONS.forEach((s, i) => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'chip';
-    chip.textContent = s;
+    const no = document.createElement('span');
+    no.className = 'tonight-no';
+    no.textContent = '0' + (i + 1);
+    chip.appendChild(no);
+    const text = document.createElement('span');
+    text.className = 'tonight-text';
+    text.textContent = s;
+    chip.appendChild(text);
     chip.addEventListener('click', () => {
       els.composerInput.value = s;
       autoGrow();
       els.composerInput.focus();
     });
     chips.appendChild(chip);
-  }
+  });
   empty.appendChild(chips);
   // The desk itself, drawn in code: a wide night window with a big
   // moon, a wall clock showing one in the morning, the desk line, the
@@ -370,7 +392,7 @@ function emptyStateNode() {
     '<rect x="32" y="12" width="184" height="104" fill="none" stroke="var(--border-strong)" />' +
     '<line x1="124" y1="12" x2="124" y2="116" stroke="var(--border)" />' +
     '<line x1="32" y1="64" x2="216" y2="64" stroke="var(--border)" />' +
-    '<circle cx="184" cy="36" r="16" fill="var(--text)" />' +
+    '<circle cx="184" cy="36" r="16" fill="var(--moon)" stroke="var(--moon-ring)" />' +
     '<g class="sky">' +
     '<circle class="star" style="animation-delay: 0ms" cx="248" cy="28" r="2" fill="var(--muted)" />' +
     '<circle class="star" style="animation-delay: 80ms" cx="312" cy="60" r="1.5" fill="var(--muted)" />' +
@@ -402,8 +424,19 @@ function emptyStateNode() {
     '<rect x="540" y="118" width="76" height="14" fill="var(--surface-2)" stroke="var(--border)" />' +
     '<rect x="548" y="106" width="76" height="14" fill="var(--surface)" stroke="var(--border)" />' +
     '<line x1="636" y1="132" x2="660" y2="108" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" />' +
+    '<rect x="48" y="118" width="72" height="14" fill="var(--surface-2)" stroke="var(--border)" />' +
+    '<rect x="56" y="104" width="60" height="14" fill="var(--surface)" stroke="var(--border)" />' +
+    '<circle cx="688" cy="124" r="7" fill="none" stroke="var(--border)" />' +
     '</svg>';
   empty.appendChild(scene);
+  // Lamplight drift behind the empty state: the chosen seed, drawn
+  // once, quiet enough that the headline stays readable. The canvas
+  // is last so the staged entrance order of the words stays put.
+  const lamp = document.createElement('canvas');
+  lamp.className = 'empty-lamplight';
+  lamp.setAttribute('aria-hidden', 'true');
+  empty.appendChild(lamp);
+  mountLamplight(lamp, { seed: LAMPLIGHT_SEED });
   // Pointer-driven shimmer for the sky: the stars drift a few pixels
   // toward the pointer and ease back to rest when it leaves. Fine
   // pointers only, never on touch, never on reduced motion, and no
