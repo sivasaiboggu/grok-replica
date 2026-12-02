@@ -108,17 +108,18 @@ describe('wave 4 motion', () => {
   it('slides the sidebar on the one ease curve, never a layout property', () => {
     // Wave 5: one easing curve for everything, cubic-bezier(0.22, 1, 0.36, 1).
     // The wave 4 drawer curve is gone with the other curves.
-    assert.ok(css.includes('--ease: cubic-bezier(0.22, 1, 0.36, 1);'), 'ease token is missing');
-    assert.ok(/\.sidebar \{[^}]*transition: transform 250ms var\(--ease\)/.test(css), 'sidebar does not slide on the ease curve');
+    // Wave 7: the one curve is now the slow, floaty cubic-bezier(0.16, 1, 0.3, 1).
+    assert.ok(css.includes('--ease: cubic-bezier(0.16, 1, 0.3, 1);'), 'ease token is missing');
+    assert.ok(/\.sidebar \{[^}]*transition: transform 400ms var\(--ease\)/.test(css), 'sidebar does not slide on the ease curve');
     assert.ok(!css.includes('transition: all'), 'transition: all is back');
     assert.ok(!/transition:[^;]*(width|height|top|left)/.test(css), 'a layout property is being transitioned');
   });
 
   it('fades the settings backdrop when it opens', () => {
-    // Motion-design Corporate band for a dialog is 200 to 400ms; 250ms
-    // sits inside it, and the panel rises on the same 250ms.
+    // Motion-design Corporate band for a dialog is 200 to 400ms; 400ms
+    // sits at the top of it, the slow end, and the panel rises on the same 400ms.
     assert.ok(css.includes('@keyframes backdrop-in'), 'backdrop fade is missing');
-    assert.ok(/\.modal-backdrop\.open \{[^}]*animation: backdrop-in 250ms var\(--ease\);/.test(css), 'backdrop does not fade on open');
+    assert.ok(/\.modal-backdrop\.open \{[^}]*animation: backdrop-in 400ms var\(--ease\);/.test(css), 'backdrop does not fade on open');
   });
 
   it('keeps the caret amber and the dots calm under reduced motion', () => {

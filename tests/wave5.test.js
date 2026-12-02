@@ -19,7 +19,7 @@ describe('wave 5 motion: one easing curve', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('has exactly one easing token and no other curve', () => {
-    assert.ok(css.includes('--ease: cubic-bezier(0.22, 1, 0.36, 1);'), 'the one ease token is missing');
+    assert.ok(css.includes('--ease: cubic-bezier(0.16, 1, 0.3, 1);'), 'the one ease token is missing');
     assert.ok(!css.includes('--ease-out'), 'a second ease-out token is still there');
     assert.ok(!css.includes('--ease-drawer'), 'the drawer curve is still there');
   });
@@ -37,7 +37,7 @@ describe('wave 5 motion: one easing curve', () => {
     const css = read('styles.css');
     const js = read('src/app.js');
     assert.ok(!/\.msg \{[^}]*animation:/.test(css), '.msg still animates on every render');
-    assert.ok(/\.msg-enter \{ animation: msg-in 200ms var\(--ease\); \}/.test(css), 'msg-enter does not carry the entrance');
+    assert.ok(/\.msg-enter \{ animation: msg-in 320ms var\(--ease\); \}/.test(css), 'msg-enter does not carry the entrance');
     assert.ok(js.includes("if (i === lastIndex) node.classList.add('msg-enter');"), 'msg-enter is not added to the last message only');
   });
 });

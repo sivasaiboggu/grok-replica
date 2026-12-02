@@ -30,7 +30,7 @@ describe('wave 6 visuals: a deeper night, one amber still', () => {
     assert.ok(scene.includes('<g class="sky">'), 'the sky group is missing');
     const stars = scene.match(/class="star"/g) || [];
     assert.equal(stars.length, 6, `the sky has ${stars.length} stars, not 6`);
-    assert.ok(scene.includes('animation-delay: 250ms'), 'the star stagger does not reach 250ms');
+    assert.ok(scene.includes('animation-delay: 400ms'), 'the star stagger does not reach 400ms');
     assert.ok(scene.includes('<ellipse cx="480" cy="132"'), 'the lamplight pool under the lamp is missing');
     assert.ok(scene.includes('x="232" y="110"'), 'the open notebook is missing');
   });
@@ -46,7 +46,7 @@ describe('wave 6 motion: a shimmer that settles, never a loop', () => {
   const js = read('src/app.js');
 
   it('drifts the sky on the pointer and eases it back, with no timer', () => {
-    assert.ok(/\.empty-scene \.sky \{ transition: transform 300ms var\(--ease\); \}/.test(css), 'the sky does not settle on the one ease curve');
+    assert.ok(/\.empty-scene \.sky \{ transition: transform 900ms var\(--ease\); \}/.test(css), 'the sky does not settle on the one ease curve');
     assert.ok(js.includes("scene.addEventListener('pointermove'"), 'the sky does not answer the pointer');
     assert.ok(js.includes("scene.addEventListener('pointerleave'"), 'the sky does not ease back when the pointer leaves');
     assert.ok(js.includes("'(hover: hover) and (pointer: fine)'"), 'the shimmer is not gated to fine pointers');
@@ -55,7 +55,7 @@ describe('wave 6 motion: a shimmer that settles, never a loop', () => {
   });
 
   it('fades the stars in once, staggered, on the one ease curve', () => {
-    assert.ok(/\.empty-scene \.star \{[^}]*animation: star-in 600ms var\(--ease\) forwards;/.test(css), 'the stars do not fade in once on the one ease curve');
+    assert.ok(/\.empty-scene \.star \{[^}]*animation: star-in 900ms var\(--ease\) forwards;/.test(css), 'the stars do not fade in once on the one ease curve');
     assert.ok(!/\.empty-scene \.star \{[^}]*infinite/.test(css), 'the stars loop');
     assert.ok(/@keyframes star-in \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/.test(css), 'the star fade does not end at rest');
   });
@@ -84,6 +84,6 @@ describe('wave 6 spacing: the desk sits closer to the composer', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('keeps the scene gap on the 4px scale', () => {
-    assert.ok(/\.empty-scene \{ margin-top: 64px; \}/.test(css), 'the scene gap is not 64px');
+    assert.ok(/\.empty-scene \{ margin-top: 48px; \}/.test(css), 'the scene gap is not 48px');
   });
 });

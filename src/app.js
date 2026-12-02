@@ -335,8 +335,8 @@ function emptyStateNode() {
     '<div class="empty-mark" aria-hidden="true">G</div>' +
     '<h1>What are you studying tonight</h1>' +
     (hasKey
-      ? '<p>Pick a suggestion or type your own question below</p>'
-      : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a> - it takes a minute and it is free - then ask away</p>');
+      ? '<p>Pick one below, or ask it in your own words</p>'
+      : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a>. It takes a minute and it costs nothing. Then ask away</p>');
   const chips = document.createElement('div');
   chips.className = 'chips';
   for (const s of SUGGESTIONS) {
@@ -352,8 +352,9 @@ function emptyStateNode() {
     chips.appendChild(chip);
   }
   empty.appendChild(chips);
-  // The desk itself, drawn in code: a night window with the moon, the
-  // desk line, the lamp, papers, a pencil, a mug and an open notebook.
+  // The desk itself, drawn in code: a wide night window with a big
+  // moon, a wall clock showing one in the morning, the desk line, the
+  // lamp, papers, a pencil, a steaming mug and an open notebook.
   // Flat shapes in the warm ramp, no gradients, no glow. The lamp shade
   // is lamp amber, the same warm light as the send button and the
   // streaming caret, because the lamp is what the amber means here. The
@@ -366,21 +367,24 @@ function emptyStateNode() {
   scene.setAttribute('aria-hidden', 'true');
   scene.innerHTML =
     '<svg viewBox="0 0 720 160" role="presentation">' +
-    '<rect x="40" y="12" width="160" height="104" fill="none" stroke="var(--border-strong)" />' +
-    '<line x1="120" y1="12" x2="120" y2="116" stroke="var(--border)" />' +
-    '<line x1="40" y1="64" x2="200" y2="64" stroke="var(--border)" />' +
-    '<circle cx="168" cy="38" r="12" fill="var(--text)" />' +
-    '<circle cx="72" cy="36" r="1.5" fill="var(--faint)" />' +
+    '<rect x="32" y="12" width="184" height="104" fill="none" stroke="var(--border-strong)" />' +
+    '<line x1="124" y1="12" x2="124" y2="116" stroke="var(--border)" />' +
+    '<line x1="32" y1="64" x2="216" y2="64" stroke="var(--border)" />' +
+    '<circle cx="184" cy="36" r="16" fill="var(--text)" />' +
     '<g class="sky">' +
-    '<circle class="star" style="animation-delay: 0ms" cx="240" cy="24" r="1.5" fill="var(--faint)" />' +
-    '<circle class="star" style="animation-delay: 50ms" cx="300" cy="56" r="1" fill="var(--faint)" />' +
-    '<circle class="star" style="animation-delay: 100ms" cx="380" cy="20" r="2" fill="var(--muted)" />' +
-    '<circle class="star" style="animation-delay: 150ms" cx="470" cy="48" r="1.5" fill="var(--faint)" />' +
-    '<circle class="star" style="animation-delay: 200ms" cx="560" cy="16" r="1" fill="var(--faint)" />' +
-    '<circle class="star" style="animation-delay: 250ms" cx="660" cy="40" r="2" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 0ms" cx="248" cy="28" r="2" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 80ms" cx="312" cy="60" r="1.5" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 160ms" cx="384" cy="22" r="2.5" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 240ms" cx="472" cy="52" r="2" fill="var(--faint)" />' +
+    '<circle class="star" style="animation-delay: 320ms" cx="560" cy="20" r="1.5" fill="var(--muted)" />' +
+    '<circle class="star" style="animation-delay: 400ms" cx="596" cy="24" r="2.5" fill="var(--muted)" />' +
     '</g>' +
+    '<circle cx="640" cy="48" r="16" fill="none" stroke="var(--border-strong)" />' +
+    '<line x1="640" y1="48" x2="640" y2="36" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />' +
+    '<line x1="640" y1="48" x2="648" y2="40" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />' +
+    '<circle cx="640" cy="48" r="1.5" fill="var(--muted)" />' +
     '<line x1="0" y1="132" x2="720" y2="132" stroke="var(--border-strong)" />' +
-    '<ellipse cx="480" cy="132" rx="48" ry="5" fill="var(--surface-2)" />' +
+    '<ellipse cx="480" cy="132" rx="64" ry="5" fill="var(--surface-2)" />' +
     '<rect x="232" y="110" width="64" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
     '<rect x="300" y="110" width="64" height="22" rx="2" fill="var(--surface)" stroke="var(--border)" />' +
     '<line x1="298" y1="110" x2="298" y2="132" stroke="var(--border)" />' +
@@ -390,6 +394,8 @@ function emptyStateNode() {
     '<line x1="310" y1="124" x2="344" y2="124" stroke="var(--border)" />' +
     '<rect x="392" y="110" width="26" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
     '<path d="M418 116h5a6 6 0 0 1 0 12h-5" fill="none" stroke="var(--border)" />' +
+    '<path d="M400 106q4 -5 0 -10q-4 -5 0 -10" fill="none" stroke="var(--faint)" />' +
+    '<path d="M410 106q-4 -5 0 -10q4 -5 0 -10" fill="none" stroke="var(--faint)" />' +
     '<line x1="480" y1="132" x2="480" y2="84" stroke="var(--border-strong)" stroke-width="2" />' +
     '<polygon points="462,84 498,84 490,60 470,60" fill="var(--accent)" />' +
     '<rect x="470" y="128" width="20" height="4" fill="var(--border-strong)" />' +

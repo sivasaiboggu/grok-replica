@@ -35,7 +35,7 @@
   --composer-radius: 16px;
   --sidebar-w: 280px;
   --column-w: 768px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); /* wave 7: one slow, floaty curve for everything; the long soft tail is the movement personality */
   --font-text: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -107,7 +107,7 @@ a { color: inherit; }
   border-right: 1px solid var(--border);
   background: var(--bg);
   z-index: 30;
-  transition: transform 250ms var(--ease), opacity 200ms var(--ease);
+  transition: transform 400ms var(--ease), opacity 320ms var(--ease);
 }
 .sidebar-head {
   display: flex;
@@ -312,7 +312,7 @@ select:focus-visible, a:focus-visible {
 /* Only the newest message enters: the history is already there when a
    chat opens, so replaying the fade and rise on every message at once
    is the whole list moving for no reason. */
-.msg-enter { animation: msg-in 200ms var(--ease); }
+.msg-enter { animation: msg-in 320ms var(--ease); }
 @keyframes msg-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .msg-user { display: flex; justify-content: flex-end; }
 .msg-user-bubble {
@@ -478,7 +478,17 @@ select:focus-visible, a:focus-visible {
 @keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
 /* ---------- empty state ---------- */
-.empty { max-width: var(--column-w); margin: 0 auto; padding: 96px 24px 16px; text-align: left; }
+.empty { max-width: var(--column-w); margin: 0 auto; padding: 72px 24px 16px; text-align: left; }
+/* The empty state arrives like a film opening: mark, headline,
+   support line, suggestions, scene, each rising a little and
+   settling, once, slow. The composer follows last. */
+.empty > * { animation: empty-in 500ms var(--ease) both; }
+.empty > :nth-child(1) { animation-delay: 0ms; }
+.empty > :nth-child(2) { animation-delay: 90ms; }
+.empty > :nth-child(3) { animation-delay: 180ms; }
+.empty > :nth-child(4) { animation-delay: 270ms; }
+.empty > :nth-child(5) { animation: empty-in 700ms var(--ease) 360ms both; }
+@keyframes empty-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-mark {
   width: 40px;
   height: 40px;
@@ -508,14 +518,14 @@ select:focus-visible, a:focus-visible {
    desk line, the lamp, papers, a pencil and a mug. Flat shapes in the
    warm ramp only, no gradients, no glow, no blur. It sits below the
    suggestions with room around it, the quiet end of the empty state. */
-.empty-scene { margin-top: 64px; }
+.empty-scene { margin-top: 48px; }
 .empty-scene svg { display: block; width: 100%; height: auto; }
 /* The night sky answers the pointer and settles still: on a fine pointer
    the stars drift a few pixels toward it and ease back when it leaves.
    The drift is pointer-driven, never a loop, and it is off on touch and
    reduced motion. The stars fade in once on load, staggered, and stop. */
-.empty-scene .sky { transition: transform 300ms var(--ease); }
-.empty-scene .star { opacity: 0; animation: star-in 600ms var(--ease) forwards; }
+.empty-scene .sky { transition: transform 900ms var(--ease); }
+.empty-scene .star { opacity: 0; animation: star-in 900ms var(--ease) forwards; }
 @keyframes star-in { from { opacity: 0; } to { opacity: 1; } }
 
 .key-needed {
@@ -532,7 +542,9 @@ select:focus-visible, a:focus-visible {
 .key-needed .btn { margin-right: 8px; }
 
 /* ---------- composer ---------- */
-.composer-wrap { padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, transparent); }
+/* The composer is the lit surface, so it arrives last in the
+   empty-state entrance, after the scene. */
+.composer-wrap { padding: 0 24px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, transparent); animation: empty-in 500ms var(--ease) 420ms both; }
 .composer { max-width: var(--column-w); margin: 0 auto; }
 .composer-box {
   border: 1px solid var(--border-strong);
@@ -626,7 +638,7 @@ select:focus-visible, a:focus-visible {
   padding: 10vh 16px 16px;
   z-index: 50;
 }
-.modal-backdrop.open { display: flex; animation: backdrop-in 250ms var(--ease); }
+.modal-backdrop.open { display: flex; animation: backdrop-in 400ms var(--ease); }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 .modal {
   width: 100%;
@@ -635,7 +647,7 @@ select:focus-visible, a:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 20px;
-  animation: msg-in 250ms var(--ease);
+  animation: msg-in 400ms var(--ease);
 }
 .modal h2 { font-size: 18px; margin: 0 0 4px; text-wrap: balance; }
 .modal .modal-sub { font-size: 14px; color: var(--muted); margin: 0 0 16px; line-height: 1.55; }
@@ -677,7 +689,7 @@ select:focus-visible, a:focus-visible {
   border-radius: 8px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+  transition: opacity 280ms var(--ease), transform 280ms var(--ease);
   z-index: 60;
   max-width: calc(100vw - 32px);
   text-align: center;
@@ -734,7 +746,7 @@ select:focus-visible, a:focus-visible {
     z-index: 25;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 200ms var(--ease);
+    transition: opacity 320ms var(--ease);
   }
   .scrim.show { opacity: 1; pointer-events: auto; }
   .topbar .menu-btn { display: inline-flex; }
@@ -756,4 +768,6 @@ select:focus-visible, a:focus-visible {
   .typing-dot { animation: none; opacity: 1; }
   /* The stars are already lit when motion is reduced: no fade-in. */
   .empty-scene .star { animation: none; opacity: 1; }
+  /* The staged entrance is off too: everything is simply there. */
+  .empty > *, .composer-wrap { animation: none; }
 }
