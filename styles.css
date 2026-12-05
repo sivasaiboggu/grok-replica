@@ -1,60 +1,61 @@
-/* Grok Replica - the late-night study desk, rebuilt.
-   Warm dark brown-black canvas, warm paper text, one lamp amber
-   accent for the send action and the streaming caret only. The
-   sidebar is the desk drawer, the assistant reply is a paper
-   sheet, the user note is pinned to the right, and the empty
-   screen opens like a film: mark, headline, tonight list, desk
-   scene, composer. One typeface, one curve, stepped corners. */
+/* Grok Replica - the night desk as a broadsheet.
+   Ink blue #22427A, Libre Caslon Text headlines, IBM Plex Mono for the
+   console, sharp 2px corners, a real night-desk photograph behind the
+   chat, and the chat itself as a paper sheet over the desk. Steady and
+   deliberate movement on one ease curve. The lamp glow over the photo
+   is ink blue, drawn by the shaders.com engine with a plain CSS layer
+   underneath that looks the same. */
 :root {
-  --bg: #171512;
-  --surface: #201d19;
-  --surface-2: #2a261f;
-  --user-bubble: #2a261f;
-  --border: #332e27;
-  --border-strong: #4a4234;
-  --text: #ede6d6;
-  --muted: #a39a8a;
-  --faint: #8d8375;
+  --bg: #12161f;
+  --surface: #1a2130;
+  --surface-2: #232c3d;
+  --user-bubble: #232c3d;
+  --border: #2a3448;
+  --border-strong: #3d4a63;
+  --text: #ede8da;
+  --muted: #a9b0be;
+  --faint: #8a93a6;
   --danger: #ef5350;
-  --accent: #d97706;
-  --accent-hover: #e8890c;
-  --on-accent: #171512;
-  --moon: #ede6d6;
-  --moon-ring: #4a4234;
-  --code-bg: #1a1713;
-  --overlay: rgba(12, 10, 7, 0.65);
-  --scrim-bg: rgba(12, 10, 7, 0.55);
+  --accent: #8aa7d6;
+  --accent-hover: #a8bfe3;
+  --on-accent: #12161f;
+  --glow-a: #22427a;
+  --glow-b: #0e1524;
+  --code-bg: #141a26;
+  --overlay: rgba(9, 12, 20, 0.65);
+  --scrim-bg: rgba(9, 12, 20, 0.55);
   --shadow-drawer: 0 8px 40px rgba(0, 0, 0, 0.5);
-  --radius: 12px;
-  --radius-panel: 16px;
-  --radius-surface: 12px;
-  --radius-code: 10px;
-  --radius-control: 8px;
-  --composer-radius: 16px;
+  --radius: 2px;
+  --radius-panel: 2px;
+  --radius-surface: 2px;
+  --radius-code: 2px;
+  --radius-control: 2px;
+  --composer-radius: 2px;
   --sidebar-w: 280px;
   --column-w: 768px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: cubic-bezier(0.3, 0, 0.2, 1);
+  --font-head: "Libre Caslon Text", Georgia, "Times New Roman", serif;
   --font-text: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 [data-theme="light"] {
-  --bg: #f3ede2;
-  --surface: #eae2d2;
-  --surface-2: #e0d5be;
-  --user-bubble: #e7decb;
-  --border: #d8cdb8;
-  --border-strong: #bfae8e;
-  --text: #2a251e;
-  --muted: #6e6455;
-  --faint: #6b6151;
+  --bg: #f7f3ea;
+  --surface: #fffdf6;
+  --surface-2: #efe9d8;
+  --user-bubble: #efe9d8;
+  --border: #d8d2c2;
+  --border-strong: #b9ae93;
+  --text: #1b2436;
+  --muted: #4c5870;
+  --faint: #5a6575;
   --danger: #b42318;
-  --accent: #d97706;
-  --accent-hover: #b45309;
-  --on-accent: #171512;
-  --moon: #eae2d2;
-  --moon-ring: #bfae8e;
-  --code-bg: #efe7d6;
+  --accent: #22427a;
+  --accent-hover: #1a345f;
+  --on-accent: #f7f3ea;
+  --glow-a: #22427a;
+  --glow-b: #0e1524;
+  --code-bg: #efe9d8;
 }
 
 * { box-sizing: border-box; }
@@ -118,7 +119,7 @@ a { color: inherit; }
   width: 40px;
   height: 40px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +128,7 @@ a { color: inherit; }
   flex: 0 0 auto;
 }
 .wordmark-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3; }
-.wordmark-name { font-size: 16px; font-weight: 600; white-space: nowrap; }
+.wordmark-name { font-family: var(--font-head); font-size: 16px; font-weight: 700; white-space: nowrap; }
 .wordmark-tag { font-size: 12px; color: var(--faint); }
 .icon-btn {
   display: inline-flex;
@@ -135,7 +136,7 @@ a { color: inherit; }
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 2px;
   color: var(--muted);
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
@@ -162,7 +163,7 @@ select:focus-visible, a:focus-visible {
   background: var(--text);
   color: var(--bg);
   border: 1px solid var(--text);
-  border-radius: 8px;
+  border-radius: 2px;
   font-size: 14px;
   font-weight: 600;
   text-align: left;
@@ -181,7 +182,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 8px 12px;
   font-size: 13px;
   outline: none;
@@ -211,7 +212,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   gap: 8px;
   padding: 10px 8px;
-  border-radius: 8px;
+  border-radius: 2px;
   font-size: 14px;
   text-align: left;
   color: var(--muted);
@@ -235,7 +236,7 @@ select:focus-visible, a:focus-visible {
   min-width: 0;
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 4px 8px;
   font-size: 14px;
   outline: none;
@@ -248,7 +249,7 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 2px;
   color: var(--faint);
 }
 .sidebar-item-actions button svg { width: 16px; height: 16px; }
@@ -269,7 +270,7 @@ select:focus-visible, a:focus-visible {
   gap: 8px;
   width: 100%;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 2px;
   font-size: 14px;
   color: var(--muted);
   text-align: left;
@@ -290,8 +291,22 @@ select:focus-visible, a:focus-visible {
 .key-state.ok { color: var(--muted); }
 .key-state.ok::before { background: var(--text); border-color: var(--text); }
 
-/* ---------- main ---------- */
-.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+/* ---------- main: the desk, photographed ---------- */
+/* The night desk is a real photograph, full bleed behind the sheet.
+   If the photo fails to load, the ground is the same deep ink blue
+   the lamp glow fades into, so the page still holds. */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-color: var(--glow-b);
+  background-image: url("https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600");
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+}
 
 .topbar {
   display: flex;
@@ -300,13 +315,14 @@ select:focus-visible, a:focus-visible {
   padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
   border-bottom: 1px solid var(--border);
   min-height: 64px;
+  background: var(--surface);
 }
 .topbar .menu-btn { display: none; }
 .topbar-mark {
   width: 28px;
   height: 28px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -333,7 +349,7 @@ select:focus-visible, a:focus-visible {
   font-size: 13px;
   color: var(--muted);
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--border);
 }
 .topbar .share-btn svg { width: 16px; height: 16px; }
@@ -341,9 +357,12 @@ select:focus-visible, a:focus-visible {
 /* ---------- chat ---------- */
 .chat-scroll { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .chat, #chatRoot { max-width: var(--column-w); margin: 0 auto; padding: 24px 24px 16px; }
+/* The chat is a paper sheet over the desk: one surface panel with a
+   hairline at each side, running the full height of the scroll area. */
+#chatRoot { background: var(--surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100%; }
 
 .msg { margin: 0 0 20px; min-width: 0; }
-.msg-enter { animation: msg-in 320ms var(--ease); }
+.msg-enter { animation: msg-in 240ms var(--ease); }
 @keyframes msg-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* A user message is a note pinned to the right: a small label above
@@ -354,7 +373,7 @@ select:focus-visible, a:focus-visible {
   max-width: 85%;
   background: var(--user-bubble);
   border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border-radius: 2px;
   padding: 10px 16px;
   font-size: 15px;
   line-height: 1.55;
@@ -367,7 +386,7 @@ select:focus-visible, a:focus-visible {
 .msg-assistant {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 2px;
   padding: 20px 20px 16px;
 }
 .msg-assistant .msg-head {
@@ -379,7 +398,7 @@ select:focus-visible, a:focus-visible {
 .msg-mark {
   width: 22px;
   height: 22px;
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--border-strong);
   display: inline-flex;
   align-items: center;
@@ -393,7 +412,7 @@ select:focus-visible, a:focus-visible {
 .msg-body > :first-child { margin-top: 0; }
 .msg-body > :last-child { margin-bottom: 0; }
 .msg-body p { margin: 0 0 16px; }
-.msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body h5, .msg-body h6 { margin: 20px 0 8px; line-height: 1.3; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body h5, .msg-body h6 { font-family: var(--font-head); margin: 20px 0 8px; line-height: 1.3; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
 .msg-body h1 { font-size: 20px; }
 .msg-body h2 { font-size: 18px; }
 .msg-body h3 { font-size: 16px; }
@@ -414,10 +433,10 @@ select:focus-visible, a:focus-visible {
   font-size: 0.86em;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 0 4px;
 }
-.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; max-width: 100%; min-width: 0; }
+.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; max-width: 100%; min-width: 0; }
 .code-block-head {
   display: flex;
   align-items: center;
@@ -439,7 +458,7 @@ select:focus-visible, a:focus-visible {
   font-size: 12px;
   color: var(--muted);
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: 2px;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .code-block-head button.copied { color: var(--text); }
@@ -471,7 +490,7 @@ select:focus-visible, a:focus-visible {
   font-size: 12px;
   color: var(--faint);
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 2px;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .msg-actions button svg { width: 16px; height: 16px; }
@@ -487,7 +506,7 @@ select:focus-visible, a:focus-visible {
 
 .msg-error {
   border: 1px solid var(--danger);
-  border-radius: 12px;
+  border-radius: 2px;
   padding: 12px 16px;
   font-size: 14px;
   line-height: 1.55;
@@ -527,20 +546,18 @@ select:focus-visible, a:focus-visible {
 
 /* ---------- empty state ---------- */
 .empty { max-width: var(--column-w); margin: 0 auto; padding: 72px 24px 16px; text-align: left; position: relative; }
-.empty-lamplight { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.4; z-index: 0; }
-.empty > *:not(.empty-lamplight) { position: relative; z-index: 1; }
-.empty > * { animation: empty-in 500ms var(--ease) both; }
+.empty > * { animation: empty-in 400ms var(--ease) both; }
 .empty > :nth-child(1) { animation-delay: 0ms; }
 .empty > :nth-child(2) { animation-delay: 90ms; }
 .empty > :nth-child(3) { animation-delay: 180ms; }
 .empty > :nth-child(4) { animation-delay: 270ms; }
-.empty > :nth-child(5) { animation: empty-in 700ms var(--ease) 360ms both; }
+.empty > :nth-child(5) { animation: empty-in 600ms var(--ease) 360ms both; }
 @keyframes empty-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .empty-mark {
   width: 48px;
   height: 48px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,7 +565,7 @@ select:focus-visible, a:focus-visible {
   font-weight: 600;
   margin-bottom: 24px;
 }
-.empty h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; font-weight: 600; text-wrap: balance; }
+.empty h1 { font-family: var(--font-head); font-size: 30px; line-height: 1.2; margin: 0 0 12px; font-weight: 700; text-wrap: balance; }
 .empty p { color: var(--muted); font-size: 15px; margin: 0 0 28px; max-width: 52ch; }
 .empty p a { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -563,7 +580,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   border: 0;
   border-top: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 14px 8px;
   font-size: 14px;
   color: var(--muted);
@@ -574,21 +591,39 @@ select:focus-visible, a:focus-visible {
 .tonight-no { font-size: 12px; color: var(--faint); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .tonight-text { flex: 1; min-width: 0; }
 
-/* The desk itself, drawn in code: a night window with the moon, the
-   desk line, the lamp, papers, a pencil, a steaming mug, an open
-   notebook, a stack of books and a coffee ring. Flat shapes in the
-   warm ramp only. It sits below the list with room around it, the
-   quiet end of the empty state. */
-.empty-scene { margin-top: 48px; }
-.empty-scene svg { display: block; width: 100%; height: auto; }
-.empty-scene .sky { transition: transform 900ms var(--ease); }
-.empty-scene .star { opacity: 0; animation: star-in 900ms var(--ease) forwards; }
-@keyframes star-in { from { opacity: 0; } to { opacity: 1; } }
+/* The desk itself, photographed, not drawn: the same night desk as
+   the page behind the sheet, with the lamp glow over it. It sits
+   below the list with room around it, the quiet end of the empty
+   state. If the photo fails, the plate holds the deep ink ground. */
+.empty-photo { position: relative; margin-top: 48px; border: 1px solid var(--border); overflow: hidden; background: var(--glow-b); aspect-ratio: 16 / 9; }
+.empty-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+
+/* ---------- lamp glow ---------- */
+/* The glow host fills its plate. The CSS layer is the radial ink-blue
+   wash plus a faint turbulence grain; the GPU canvas rides over it.
+   When the GPU layer mounts, the host gains lamp-glow-gpu and the CSS
+   layer steps aside, so the two never double up. When the glow is
+   switched off, every layer hides. */
+.lamp-glow { position: absolute; inset: 0; pointer-events: none; }
+.lamp-glow .glow-css {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 55% at 70% 30%, color-mix(in srgb, var(--glow-a) 55%, transparent), color-mix(in srgb, var(--glow-b) 55%, transparent) 70%, color-mix(in srgb, var(--glow-b) 75%, transparent));
+}
+.lamp-glow .glow-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+.lamp-glow .glow-gpu { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+.lamp-glow-gpu .glow-css, .lamp-glow-gpu .glow-grain { display: none; }
+.lamp-glow-off .glow-css, .lamp-glow-off .glow-grain, .lamp-glow-off .glow-gpu { display: none; }
 
 .key-needed {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border-radius: 2px;
   padding: 20px;
   margin: 0 0 28px;
   font-size: 14px;
@@ -632,7 +667,7 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--accent);
   color: var(--on-accent);
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
@@ -646,7 +681,7 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: 2px;
   border: 1px solid var(--border-strong);
   color: var(--text);
   animation: stop-in 150ms var(--ease);
@@ -668,7 +703,7 @@ select:focus-visible, a:focus-visible {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
@@ -697,7 +732,7 @@ select:focus-visible, a:focus-visible {
   max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border-radius: 2px;
   padding: 24px;
   animation: msg-in 400ms var(--ease);
 }
@@ -706,7 +741,7 @@ select:focus-visible, a:focus-visible {
   width: 32px;
   height: 32px;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -714,7 +749,7 @@ select:focus-visible, a:focus-visible {
   font-weight: 600;
   flex: 0 0 auto;
 }
-.modal h2 { font-size: 18px; margin: 0; text-wrap: balance; }
+.modal h2 { font-family: var(--font-head); font-size: 18px; margin: 0; text-wrap: balance; }
 .modal .modal-sub { font-size: 14px; color: var(--muted); margin: 0 0 16px; line-height: 1.55; }
 .modal .modal-sub a { text-decoration: underline; text-underline-offset: 3px; }
 .modal label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 8px; }
@@ -722,7 +757,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 8px 12px;
   font-size: 14px;
   outline: none;
@@ -737,7 +772,7 @@ select:focus-visible, a:focus-visible {
   margin: 0 0 16px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 2px;
   padding: 12px 16px;
 }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
@@ -759,7 +794,7 @@ select:focus-visible, a:focus-visible {
   color: var(--text);
   font-size: 14px;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 2px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 280ms var(--ease), transform 280ms var(--ease);
@@ -841,7 +876,6 @@ select:focus-visible, a:focus-visible {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .stream-caret { animation: none; opacity: 1; }
   .typing-dot { animation: none; opacity: 1; }
-  .empty-scene .star { animation: none; opacity: 1; }
   .empty > *, .composer-wrap { animation: none; }
 }
 

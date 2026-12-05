@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app for late-night questions. Your own free API key, your own browser, nothing faked. Not affiliated with xAI.">
+<meta name="theme-color" content="#12161f">
+<title>Grok Replica - a study clone for late-night questions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23ede8da' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<main class="landing">
+  <header class="hero" id="top">
+    <div class="hero-photo" id="heroPhoto" aria-hidden="true">
+      <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+    </div>
+    <div class="hero-top">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-mark" aria-hidden="true">G</span>
+        <span class="wordmark-words">
+          <span class="wordmark-name">Grok Replica</span>
+          <span class="wordmark-tag">Study clone</span>
+        </span>
+      </a>
+      <nav class="hero-nav" aria-label="Page">
+        <a href="#preview">Preview</a>
+        <a href="#questions">Questions</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+    <div class="hero-sheet">
+      <p class="hero-eyebrow">A study clone, not the real Grok</p>
+      <h1>What are you studying tonight</h1>
+      <p class="hero-lede">A quiet desk for the question that will not wait till morning. Ask it in your own words, read the answer slowly, and keep going till it gives way.</p>
+      <p class="hero-cta">
+        <a class="btn primary" href="index.html">Open the desk</a>
+        <a class="btn" href="about.html">Read about it</a>
+      </p>
+      <p class="hero-note">Free to use. Replies come from Google Gemini with your own free key, which stays in this browser.</p>
+    </div>
+    <p class="hero-credit">Night desk photograph by Yury Rymko on Pexels.</p>
+  </header>
+
+  <section class="preview" id="preview" aria-label="Preview of the desk">
+    <div class="section-head">
+      <p class="section-no">01</p>
+      <h2>Try the shape of it</h2>
+      <p>This is a preview of the desk, not a working chat. Pick a question and it opens in the real app, sitting in the composer, ready to send. Nothing here answers for you.</p>
+    </div>
+    <div class="mini" aria-label="Preview of the Grok Replica app">
+      <div class="mini-side">
+        <p class="mini-word"><span class="mini-mark" aria-hidden="true">G</span> Grok Replica</p>
+        <a class="mini-new" href="index.html">New chat</a>
+        <p class="mini-recent">Recent</p>
+        <p class="mini-empty">No chats yet. New ones save here.</p>
+      </div>
+      <div class="mini-main">
+        <div class="mini-top"><span>New chat</span><a href="index.html">Open the app</a></div>
+        <div class="mini-questions">
+          <button type="button" data-q="Why does my recursion never stop"><span>01</span>Why does my recursion never stop</button>
+          <button type="button" data-q="Find the bug in my Python loop"><span>02</span>Find the bug in my Python loop</button>
+          <button type="button" data-q="TCP vs UDP, in plain words"><span>03</span>TCP vs UDP, in plain words</button>
+        </div>
+        <div class="mini-composer">
+          <label class="visually-hidden" for="miniInput">Your question</label>
+          <textarea id="miniInput" rows="1" placeholder="What are you stuck on"></textarea>
+          <button type="button" class="mini-send" id="miniSend" aria-label="Open this question in the app">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+        <p class="mini-foot">Study clone for learning, not affiliated with xAI. Your key stays in this browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" aria-label="What it does">
+    <div class="section-head">
+      <p class="section-no">02</p>
+      <h2>Three things, done plainly</h2>
+    </div>
+    <div class="feature-list">
+      <article class="feature">
+        <p class="feature-no">01</p>
+        <h3>Ask it in your own words</h3>
+        <p>Type the question as it sits in your head, half formed and all. The reply arrives a line at a time, and you can stop it, copy it, or ask again, shorter this time.</p>
+      </article>
+      <article class="feature">
+        <p class="feature-no">02</p>
+        <h3>Your key stays in your browser</h3>
+        <p>Replies come from Google Gemini with a free key you paste in Settings. The key is stored only in this browser, and chats live in this browser too. Erasing them removes them for good.</p>
+      </article>
+      <article class="feature">
+        <p class="feature-no">03</p>
+        <h3>Nothing is faked</h3>
+        <p>Without a key the app says so plainly instead of inventing an answer. If the key is wrong, or the model is unavailable, it shows the real error in plain words.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="faq" id="questions" aria-label="Questions">
+    <div class="section-head">
+      <p class="section-no">03</p>
+      <h2>Questions, answered plainly</h2>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>Is this Grok?</summary>
+        <p>No. Grok Replica is an independent study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>Nothing. The app itself is free, and replies come from Google Gemini with your own free key, which costs nothing on the free tier and needs no card.</p>
+      </details>
+      <details>
+        <summary>Where do my chats live?</summary>
+        <p>Only in this browser, in local storage. Nothing you type leaves this browser except the messages you send to Google Gemini, using your key.</p>
+      </details>
+      <details>
+        <summary>Does it work without a key?</summary>
+        <p>No, and it will not pretend otherwise. Without a key it tells you plainly that a key is needed and where to get one, which takes about a minute.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="closing" aria-label="Open the desk">
+    <p class="section-no">04</p>
+    <h2>One lamp, one question at a time</h2>
+    <p>The desk is set. Bring the question.</p>
+    <p><a class="btn primary" href="index.html">Open the desk</a></p>
+  </section>
+
+  <footer class="landing-foot">
+    <p>Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either.</p>
+    <p>Night desk photograph by Yury Rymko on Pexels. The light over the photo is drawn in your browser; where that is not possible, a plain layer in the same colours takes its place.</p>
+  </footer>
+</main>
+<script type="module" src="src/landing.js"></script>
+</body>
+</html>

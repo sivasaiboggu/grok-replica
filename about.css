@@ -1,32 +1,36 @@
-/* About page for grok-replica: same tokens, same mono face, same one
-   amber. The hero carries the lamplight canvas; the film carries the
-   scroll moment (camera in, window parts, route draws itself); the
-   story carries the lamp orb. Quiet everywhere else. The app shell
-   clips body scroll; this page is a normal document, so it restores
-   it. */
+/* About page for grok-replica: same tokens, same ink blue, same
+   Caslon headlines as the app. The hero is the real night-desk
+   photograph with the lamp glow over it; the film is a vanilla scroll
+   moment over the same photograph (camera in, night deepens, route
+   draws itself); the story is three plain chapters. Quiet everywhere
+   else. The app shell clips body scroll; this page is a normal
+   document, so it restores it. */
 html, body { overflow-y: auto; }
 body { overflow: visible; }
 .about { max-width: 768px; margin: 0 auto; padding: 0 24px 64px; }
 .about a { color: var(--text); }
-.about h1 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; font-weight: 600; text-wrap: balance; }
-.about h2 { font-size: 18px; line-height: 1.3; margin: 0 0 8px; font-weight: 600; }
+.about h1 { font-family: var(--font-head); font-size: 30px; line-height: 1.2; margin: 0 0 16px; font-weight: 700; text-wrap: balance; }
+.about h2 { font-family: var(--font-head); font-size: 18px; line-height: 1.3; margin: 0 0 8px; font-weight: 700; }
 .about p { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0 0 16px; max-width: 60ch; }
 .about .btn { display: inline-block; text-decoration: none; }
 
-.about-hero { position: relative; min-height: 560px; display: flex; align-items: flex-end; padding: 120px 0 64px; margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
-#hero-lamplight { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.4; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%); }
-.about-hero-inner { position: relative; z-index: 1; }
+.about-hero { position: relative; min-height: 560px; display: flex; align-items: flex-end; padding: 120px 0 64px; margin: 0 -24px; padding-left: 24px; padding-right: 24px; background: var(--glow-b); overflow: hidden; }
+.about-hero-photo { position: absolute; inset: 0; }
+.about-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.about-hero-photo .lamp-glow { position: absolute; inset: 0; }
+.about-hero-inner { position: relative; z-index: 1; background: var(--surface); border: 1px solid var(--border-strong); padding: 24px; max-width: 560px; }
 .about-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
 .about-lede { color: var(--text); font-size: 16px; }
 
-/* The scroll film: one pinned stage, three beats. The camera moves
-   into the lamp, the window parts, and a route draws itself from the
-   lamp to the notebook. Full bleed, so the scene has room to move. */
+/* The scroll film: one pinned stage over the photograph, three beats.
+   The camera moves into the lamp, the night deepens, and a route draws
+   itself from the lamp to the book. Full bleed, so the scene has room
+   to move. */
 .about-film {
   margin: 0 -24px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--glow-b);
   height: 300vh;
   height: 300svh;
 }
@@ -43,11 +47,16 @@ body { overflow: visible; }
   align-items: center;
   justify-content: center;
 }
-.film-scene { width: min(960px, 94vw); height: auto; display: block; overflow: visible; }
+.film-photo { position: relative; width: min(960px, 94vw); aspect-ratio: 16 / 9; overflow: hidden; background: var(--glow-b); }
+.film-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transform-origin: 70% 30%; will-change: transform; }
+.film-wash { position: absolute; inset: 0; background: var(--glow-b); opacity: 0; pointer-events: none; }
+.film-route-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#film-route { stroke: var(--text); }
+#film-dot { fill: var(--accent); }
 /* The beats ride a bar pinned to the bottom of the stage for the
    whole film. Without JavaScript they sit in plain flow, all three
-   readable, one under the next. Once the scroll timeline is built
-   the film goes live and the beats stack in place, one at a time. */
+   readable, one under the next. Once the scroll film goes live the
+   beats stack in place, one at a time. */
 .film-beats { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; padding: 0 24px 48px; }
 .film-beat {
   max-width: 480px;
@@ -66,31 +75,24 @@ body { overflow: visible; }
   right: 24px;
   bottom: 48px;
   margin: 0 auto;
+  opacity: 0;
 }
 /* Without motion, or without JavaScript, the film is a still scene
-   with all three beats in plain flow: nothing hides, nothing waits. */
+   with all three beats in plain flow and the route already drawn. */
 .film-still { height: auto; }
 .film-still .film-stage { position: static; height: auto; display: block; padding: 64px 24px 32px; overflow: visible; }
-.film-still .film-scene { margin: 0 auto; }
+.film-still .film-photo { margin: 0 auto; }
+.film-still .film-wash { opacity: 0.3; }
 .film-still .film-beats { position: static; padding: 0 24px 48px; }
 .film-still .film-beat { position: static; margin: 0 auto 16px; }
 
-.about-controls { padding: 64px 0; border-top: 1px solid var(--border); }
-.controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-.controls-grid label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
-.controls-grid input, .controls-grid select { accent-color: var(--accent); font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%; }
-.controls-grid input[type="range"] { padding: 0; }
-.seed-row { display: flex; gap: 8px; align-items: center; }
-.seed-row button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
-.seed-row input { flex: 1; min-width: 0; }
-.value-display { font-size: 12px; color: var(--faint); }
+.about-glow { padding: 64px 0; border-top: 1px solid var(--border); }
+.about-glow h2 { font-size: 24px; }
 
 .about-story { position: relative; border-top: 1px solid var(--border); padding-top: 24px; }
-.story-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; justify-content: flex-end; }
-#orb-canvas { width: min(360px, 46vw); height: min(360px, 46vw); max-height: 80vh; display: block; }
-.story-fallback { display: none; width: 220px; height: 220px; border-radius: 50%; background: var(--accent); opacity: 0.8; }
-.story-chapters { position: relative; margin-top: -100vh; margin-top: -100svh; }
-.story-chapter { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; max-width: 320px; }
+.story-chapters { position: relative; }
+.story-chapter { padding: 32px 0; border-top: 1px solid var(--border); max-width: 560px; }
+.story-chapter:first-child { border-top: 0; }
 .story-chapter h2 { color: var(--text); font-size: 24px; }
 .chapter-no { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
 
@@ -101,19 +103,15 @@ body { overflow: visible; }
 @media (max-width: 640px) {
   .about { padding: 0 16px 48px; }
   .about-hero { min-height: 480px; padding: 80px 16px 40px; margin: 0 -16px; }
+  .about-hero-inner { padding: 20px; }
   .about h1 { font-size: 24px; }
   .about-film { height: 240vh; height: 240svh; margin: 0 -16px; }
   .film-live .film-beat { bottom: 32px; left: 16px; right: 16px; }
   .film-still .film-stage { padding: 48px 16px 32px; }
-  .controls-grid { grid-template-columns: 1fr; }
   .story-chapter h2 { font-size: 20px; }
-  .story-sticky { justify-content: center; align-items: flex-start; padding: 40px 0 0; }
-  #orb-canvas { width: 300px; height: 300px; }
-  .story-chapter { max-width: none; justify-content: flex-end; padding-bottom: 64px; }
+  .about-glow h2 { font-size: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-sticky { position: static; height: auto; padding: 48px 0; }
-  .story-chapters { margin-top: 0; }
-  .story-chapter { min-height: 0; padding: 24px 0; }
+  .film-photo img { transform: none; }
 }

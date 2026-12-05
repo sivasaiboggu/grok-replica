@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="About Grok Replica: a study clone for late night questions. One lamp, one question at a time.">
-<meta name="theme-color" content="#171512">
+<meta name="theme-color" content="#12161f">
 <title>About Grok Replica</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171512'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' fill='%23ede6d6' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23ede8da' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
-<script src="vendor/gsap.min.js"></script>
-<script src="vendor/ScrollTrigger.min.js"></script>
 </head>
 <body>
 <main class="about">
   <header class="about-hero">
-    <canvas id="hero-lamplight" aria-hidden="true"></canvas>
+    <div class="about-hero-photo" id="heroPhoto" aria-hidden="true">
+      <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+      <div id="heroGlow"></div>
+    </div>
     <div class="about-hero-inner">
       <p class="about-eyebrow"><a href="index.html">Grok Replica</a> / About</p>
       <h1>One lamp, one question at a time</h1>
@@ -29,103 +31,44 @@
 
   <section class="about-film" id="film" aria-label="The night, up close">
     <div class="film-stage">
-      <svg class="film-scene" viewBox="0 0 720 300" role="presentation" aria-hidden="true">
-        <g id="film-camera">
-          <g id="film-window-left">
-            <rect x="48" y="24" width="120" height="144" fill="none" stroke="var(--border-strong)" />
-            <line x1="48" y1="96" x2="168" y2="96" stroke="var(--border)" />
-          </g>
-          <g id="film-window-right">
-            <rect x="168" y="24" width="120" height="144" fill="none" stroke="var(--border-strong)" />
-            <line x1="228" y1="24" x2="228" y2="168" stroke="var(--border)" />
-            <circle cx="248" cy="64" r="20" fill="var(--moon)" stroke="var(--moon-ring)" />
-          </g>
-          <g id="film-stars">
-            <circle cx="340" cy="48" r="2" fill="var(--muted)" />
-            <circle cx="420" cy="28" r="2.5" fill="var(--muted)" />
-            <circle cx="520" cy="60" r="2" fill="var(--faint)" />
-            <circle cx="600" cy="36" r="1.5" fill="var(--muted)" />
-            <circle cx="668" cy="72" r="2.5" fill="var(--muted)" />
-          </g>
-          <circle cx="620" cy="120" r="16" fill="none" stroke="var(--border-strong)" />
-          <line x1="620" y1="120" x2="620" y2="108" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />
-          <line x1="620" y1="120" x2="628" y2="112" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />
-          <line x1="0" y1="252" x2="720" y2="252" stroke="var(--border-strong)" />
-          <ellipse cx="480" cy="252" rx="70" ry="5" fill="var(--surface-2)" />
-          <rect x="240" y="228" width="60" height="24" rx="2" fill="var(--surface-2)" stroke="var(--border)" />
-          <rect x="300" y="228" width="60" height="24" rx="2" fill="var(--surface)" stroke="var(--border)" />
-          <line x1="300" y1="228" x2="300" y2="252" stroke="var(--border)" />
-          <rect x="392" y="230" width="26" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />
-          <path d="M400 226q4 -5 0 -10q-4 -5 0 -10" fill="none" stroke="var(--faint)" />
-          <line x1="480" y1="252" x2="480" y2="200" stroke="var(--border-strong)" stroke-width="2" />
-          <polygon points="462,200 498,200 490,176 470,176" fill="var(--accent)" />
-          <rect x="470" y="248" width="20" height="4" fill="var(--border-strong)" />
-          <rect x="540" y="238" width="76" height="14" fill="var(--surface-2)" stroke="var(--border)" />
-          <rect x="548" y="226" width="76" height="14" fill="var(--surface)" stroke="var(--border)" />
-          <line x1="636" y1="252" x2="660" y2="228" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" />
-          <path id="film-route" d="M 480 252 C 430 232, 380 226, 330 238" fill="none" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round" />
-          <circle id="film-dot" cx="330" cy="238" r="3.5" fill="var(--accent)" />
-        </g>
-      </svg>
+      <div class="film-photo" id="filmPhoto">
+        <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+        <div class="film-wash" id="filmWash" aria-hidden="true"></div>
+        <svg class="film-route-svg" viewBox="0 0 160 90" aria-hidden="true">
+          <path id="film-route" d="M112 25 C 93 38, 74 43, 54 52" fill="none" stroke-width="1" />
+          <circle id="film-dot" cx="54" cy="52" r="2.5" />
+        </svg>
+      </div>
       <div class="film-beats">
         <p class="film-beat" data-beat="0"><span class="film-beat-no">01</span> The camera moves in, closer to the lamp.</p>
-        <p class="film-beat" data-beat="1"><span class="film-beat-no">02</span> The window parts, and the night opens up.</p>
-        <p class="film-beat" data-beat="2"><span class="film-beat-no">03</span> A line draws itself from the lamp to the page.</p>
+        <p class="film-beat" data-beat="1"><span class="film-beat-no">02</span> The night deepens around the desk.</p>
+        <p class="film-beat" data-beat="2"><span class="film-beat-no">03</span> A line draws itself from the lamp to the book.</p>
       </div>
     </div>
   </section>
 
-  <section class="about-controls" aria-label="Try the lamplight">
-    <h2>Try the lamplight</h2>
-    <p>The lines behind the headline are drawn by a small seeded flow, the same one behind the empty screen in the app. Seed 7 is the one we kept. Change it here and see the desk change.</p>
-    <div class="controls-grid">
-      <label>Seed
-        <span class="seed-row">
-          <button type="button" id="seedPrev" aria-label="Previous seed">Prev</button>
-          <input type="number" id="seedInput" value="7" min="1" max="9999">
-          <button type="button" id="seedNext" aria-label="Next seed">Next</button>
-          <button type="button" id="seedRandom">Random</button>
-        </span>
-      </label>
-      <label>Speed
-        <input type="range" id="speedInput" min="0" max="1" step="0.05" value="0.35">
-        <span class="value-display" id="speedValue">0.35</span>
-      </label>
-      <label>Line count
-        <input type="range" id="linesInput" min="20" max="160" step="10" value="90">
-        <span class="value-display" id="linesValue">90</span>
-      </label>
-      <label>Tone
-        <select id="toneInput">
-          <option value="paper" selected>Paper</option>
-          <option value="muted">Muted</option>
-          <option value="amber">Amber</option>
-        </select>
-      </label>
-    </div>
-    <p><button type="button" class="btn" id="resetControls">Reset to seed 7</button></p>
+  <section class="about-glow" aria-label="The lamp glow">
+    <h2>The lamp glow</h2>
+    <p>The light over the photograph is drawn in your browser, a slow pool of ink blue with a faint grain, like a lamp seen across a dark room. Where the browser cannot draw it that way, a plain layer in the same colours takes its place, so the desk always keeps its light.</p>
+    <p><button type="button" class="btn" id="glowToggle" aria-pressed="true">Turn the lamp glow off</button></p>
   </section>
 
   <section class="about-story" id="story" aria-label="How a late night question goes">
-    <div class="story-sticky">
-      <canvas id="orb-canvas" aria-hidden="true"></canvas>
-      <div class="story-fallback" aria-hidden="true"></div>
-    </div>
     <div class="story-chapters">
       <article class="story-chapter" data-chapter="0">
         <p class="chapter-no">Step one</p>
         <h2>Ask it in your own words</h2>
-        <p>The lamp is on and the page is blank. Type the question as it sits in your head, half formed and all. The orb turns slowly, the way a thought does before it settles.</p>
+        <p>The lamp is on and the page is blank. Type the question as it sits in your head, half formed and all.</p>
       </article>
       <article class="story-chapter" data-chapter="1">
         <p class="chapter-no">Step two</p>
         <h2>Read the answer, slowly</h2>
-        <p>The reply arrives a line at a time, with nothing flashing for your attention. The orb flattens into a page and holds still, because reading is the calm part.</p>
+        <p>The reply arrives a line at a time, with nothing flashing for your attention. Reading is the calm part.</p>
       </article>
       <article class="story-chapter" data-chapter="2">
         <p class="chapter-no">Step three</p>
         <h2>Keep going till it gives way</h2>
-        <p>Ask again, shorter this time. The orb opens into a ring and stays put. Most problems give way on the third try, not the first.</p>
+        <p>Ask again, shorter this time. Most problems give way on the third try, not the first.</p>
       </article>
     </div>
   </section>
@@ -138,6 +81,7 @@
 
   <footer class="about-foot">
     <p>Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either.</p>
+    <p>Night desk photograph by Yury Rymko on Pexels.</p>
   </footer>
 </main>
 <script type="module" src="src/about.js"></script>

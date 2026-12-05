@@ -10,7 +10,7 @@ import {
 } from './store.js';
 import { streamReply, formatUsage, GeminiError } from './gemini.js';
 import { copyText } from './clipboard.js';
-import { mountLamplight, LAMPLIGHT_SEED } from './lamplight.js';
+import { mountLampGlow, DESK_PHOTO, hideImageIfBroken } from './lamp-glow.js';
 import { conversationToMarkdown } from './share.js';
 import { looksLikeGeminiKey } from './keycheck.js';
 
@@ -95,7 +95,7 @@ function showToast(text) {
 function applyTheme() {
   const theme = state.settings.theme || 'dark';
   document.documentElement.setAttribute('data-theme', theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171512' : '#f3ede2');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#12161f' : '#f7f3ea');
   els.themeBtnLabel.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
@@ -374,84 +374,24 @@ function emptyStateNode() {
     chips.appendChild(chip);
   });
   empty.appendChild(chips);
-  // The desk itself, drawn in code: a wide night window with a big
-  // moon, a wall clock showing one in the morning, the desk line, the
-  // lamp, papers, a pencil, a steaming mug and an open notebook.
-  // Flat shapes in the warm ramp, no gradients, no glow. The lamp shade
-  // is lamp amber, the same warm light as the send button and the
-  // streaming caret, because the lamp is what the amber means here. The
-  // scene is aria-hidden: the words above it carry the meaning. The six
-  // stars sit in one sky group that drifts a few pixels toward a fine
-  // pointer and eases back when it leaves, and each star fades in once
-  // on load, staggered, then stops. No loop, no timer.
-  const scene = document.createElement('div');
-  scene.className = 'empty-scene';
-  scene.setAttribute('aria-hidden', 'true');
-  scene.innerHTML =
-    '<svg viewBox="0 0 720 160" role="presentation">' +
-    '<rect x="32" y="12" width="184" height="104" fill="none" stroke="var(--border-strong)" />' +
-    '<line x1="124" y1="12" x2="124" y2="116" stroke="var(--border)" />' +
-    '<line x1="32" y1="64" x2="216" y2="64" stroke="var(--border)" />' +
-    '<circle cx="184" cy="36" r="16" fill="var(--moon)" stroke="var(--moon-ring)" />' +
-    '<g class="sky">' +
-    '<circle class="star" style="animation-delay: 0ms" cx="248" cy="28" r="2" fill="var(--muted)" />' +
-    '<circle class="star" style="animation-delay: 80ms" cx="312" cy="60" r="1.5" fill="var(--muted)" />' +
-    '<circle class="star" style="animation-delay: 160ms" cx="384" cy="22" r="2.5" fill="var(--muted)" />' +
-    '<circle class="star" style="animation-delay: 240ms" cx="472" cy="52" r="2" fill="var(--faint)" />' +
-    '<circle class="star" style="animation-delay: 320ms" cx="560" cy="20" r="1.5" fill="var(--muted)" />' +
-    '<circle class="star" style="animation-delay: 400ms" cx="596" cy="24" r="2.5" fill="var(--muted)" />' +
-    '</g>' +
-    '<circle cx="640" cy="48" r="16" fill="none" stroke="var(--border-strong)" />' +
-    '<line x1="640" y1="48" x2="640" y2="36" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />' +
-    '<line x1="640" y1="48" x2="648" y2="40" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" />' +
-    '<circle cx="640" cy="48" r="1.5" fill="var(--muted)" />' +
-    '<line x1="0" y1="132" x2="720" y2="132" stroke="var(--border-strong)" />' +
-    '<ellipse cx="480" cy="132" rx="64" ry="5" fill="var(--surface-2)" />' +
-    '<rect x="232" y="110" width="64" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
-    '<rect x="300" y="110" width="64" height="22" rx="2" fill="var(--surface)" stroke="var(--border)" />' +
-    '<line x1="298" y1="110" x2="298" y2="132" stroke="var(--border)" />' +
-    '<line x1="242" y1="118" x2="286" y2="118" stroke="var(--border)" />' +
-    '<line x1="242" y1="124" x2="276" y2="124" stroke="var(--border)" />' +
-    '<line x1="310" y1="118" x2="354" y2="118" stroke="var(--border)" />' +
-    '<line x1="310" y1="124" x2="344" y2="124" stroke="var(--border)" />' +
-    '<rect x="392" y="110" width="26" height="22" rx="2" fill="var(--surface-2)" stroke="var(--border)" />' +
-    '<path d="M418 116h5a6 6 0 0 1 0 12h-5" fill="none" stroke="var(--border)" />' +
-    '<path d="M400 106q4 -5 0 -10q-4 -5 0 -10" fill="none" stroke="var(--faint)" />' +
-    '<path d="M410 106q-4 -5 0 -10q4 -5 0 -10" fill="none" stroke="var(--faint)" />' +
-    '<line x1="480" y1="132" x2="480" y2="84" stroke="var(--border-strong)" stroke-width="2" />' +
-    '<polygon points="462,84 498,84 490,60 470,60" fill="var(--accent)" />' +
-    '<rect x="470" y="128" width="20" height="4" fill="var(--border-strong)" />' +
-    '<rect x="540" y="118" width="76" height="14" fill="var(--surface-2)" stroke="var(--border)" />' +
-    '<rect x="548" y="106" width="76" height="14" fill="var(--surface)" stroke="var(--border)" />' +
-    '<line x1="636" y1="132" x2="660" y2="108" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" />' +
-    '<rect x="48" y="118" width="72" height="14" fill="var(--surface-2)" stroke="var(--border)" />' +
-    '<rect x="56" y="104" width="60" height="14" fill="var(--surface)" stroke="var(--border)" />' +
-    '<circle cx="688" cy="124" r="7" fill="none" stroke="var(--border)" />' +
-    '</svg>';
-  empty.appendChild(scene);
-  // Lamplight drift behind the empty state: the chosen seed, drawn
-  // once, quiet enough that the headline stays readable. The canvas
-  // is last so the staged entrance order of the words stays put.
-  const lamp = document.createElement('canvas');
-  lamp.className = 'empty-lamplight';
-  lamp.setAttribute('aria-hidden', 'true');
-  empty.appendChild(lamp);
-  mountLamplight(lamp, { seed: LAMPLIGHT_SEED });
-  // Pointer-driven shimmer for the sky: the stars drift a few pixels
-  // toward the pointer and ease back to rest when it leaves. Fine
-  // pointers only, never on touch, never on reduced motion, and no
-  // timer or loop runs behind it.
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const sky = scene.querySelector('.sky');
-    scene.addEventListener('pointermove', (ev) => {
-      const r = scene.getBoundingClientRect();
-      const dx = ((ev.clientX - r.left) / r.width - 0.5) * 8;
-      const dy = ((ev.clientY - r.top) / r.height - 0.5) * 6;
-      sky.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
-    });
-    scene.addEventListener('pointerleave', () => { sky.style.transform = ''; });
-  }
+  // The desk itself, photographed, not drawn: a real night desk with
+  // one lamp on, the same photo as the page behind the sheet, with the
+  // lamp glow over it. The words above it carry the meaning, so the
+  // photo is decorative and the plate holds the ink ground if the
+  // photo fails to load.
+  const photo = document.createElement('div');
+  photo.className = 'empty-photo';
+  photo.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.src = DESK_PHOTO.url;
+  img.alt = '';
+  img.loading = 'eager';
+  hideImageIfBroken(img);
+  photo.appendChild(img);
+  const glowHost = document.createElement('div');
+  photo.appendChild(glowHost);
+  mountLampGlow(glowHost);
+  empty.appendChild(photo);
   const link = empty.querySelector('#emptySettingsLink');
   if (link) link.addEventListener('click', (ev) => { ev.preventDefault(); openSettings(); });
   return empty;
@@ -888,6 +828,18 @@ function init() {
   renderKeyState();
   renderSidebar();
   renderChat();
+  // A question carried over from the front page (#ask=...) lands in
+  // the composer, ready to send. It never sends itself, and the hash
+  // is cleared so a reload does not paste it again.
+  try {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const asked = (hash.get('ask') || '').trim();
+    if (asked && !els.composerInput.value) {
+      els.composerInput.value = asked;
+      els.composerInput.focus();
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch (err) { /* the composer simply stays empty */ }
   autoGrow();
 }
 

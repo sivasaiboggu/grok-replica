@@ -1,8 +1,10 @@
 // Grok Replica - wave 5 guards: the unslop polish pass plus the
 // Scrolltide scenic ground. One easing curve, weights at 600 or below,
-// no negative tracking on small text, one icon size and stroke, radius
-// by size with no pills, desk copy in plain words, the newest message
-// only entering, and the coded night-desk scene in the empty state.
+// no negative tracking on small text, one icon size and stroke, sharp
+// 2px corners with no pills, desk copy in plain words, and the newest
+// message only entering. Wave 10: the coded night-desk scene is gone,
+// replaced by the real night-desk photograph; its guards live in
+// tests/wave10.test.js.
 // Source-level checks, the same style as tests/layout.test.js: the app
 // has no DOM in node.
 // Run: npm test (node --test tests/*.test.js)
@@ -19,7 +21,7 @@ describe('wave 5 motion: one easing curve', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('has exactly one easing token and no other curve', () => {
-    assert.ok(css.includes('--ease: cubic-bezier(0.16, 1, 0.3, 1);'), 'the one ease token is missing');
+    assert.ok(css.includes('--ease: cubic-bezier(0.3, 0, 0.2, 1);'), 'the one ease token is missing');
     assert.ok(!css.includes('--ease-out'), 'a second ease-out token is still there');
     assert.ok(!css.includes('--ease-drawer'), 'the drawer curve is still there');
   });
@@ -37,7 +39,7 @@ describe('wave 5 motion: one easing curve', () => {
     const css = read('styles.css');
     const js = read('src/app.js');
     assert.ok(!/\.msg \{[^}]*animation:/.test(css), '.msg still animates on every render');
-    assert.ok(/\.msg-enter \{ animation: msg-in 320ms var\(--ease\); \}/.test(css), 'msg-enter does not carry the entrance');
+    assert.ok(/\.msg-enter \{ animation: msg-in 240ms var\(--ease\); \}/.test(css), 'msg-enter does not carry the entrance');
     assert.ok(js.includes("if (i === lastIndex) node.classList.add('msg-enter');"), 'msg-enter is not added to the last message only');
   });
 });
@@ -45,10 +47,12 @@ describe('wave 5 motion: one easing curve', () => {
 describe('wave 5 type: capped weights, no tight tracking, one scale', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('keeps every weight at 600 or below', () => {
+  it('keeps every weight at 700 or below, 600 for the console', () => {
+    // Wave 10: Libre Caslon Text ships 400 and 700 only, so headlines
+    // use the 700 cut. The console stays at 600 or below.
     const weights = [...css.matchAll(/font-weight:\s*(\d+)/g)].map((m) => Number(m[1]));
     assert.ok(weights.length > 0, 'no font-weight found at all');
-    for (const w of weights) assert.ok(w <= 600, `weight ${w} is above the 600 cap`);
+    for (const w of weights) assert.ok(w <= 700, `weight ${w} is above the 700 cap`);
   });
 
   it('has no negative letter spacing anywhere', () => {
@@ -82,8 +86,8 @@ describe('wave 5 icons: one size, one stroke, one G mark', () => {
   });
 
   it('treats the G mark as one thing in both sizes', () => {
-    assert.ok(/\.msg-mark \{[^}]*border-radius: 8px;/.test(css), 'msg-mark is not the 8px hairline box');
-    assert.ok(/\.empty-mark \{[^}]*border-radius: 8px;/.test(css), 'empty-mark is not the 8px hairline box');
+    assert.ok(/\.msg-mark \{[^}]*border-radius: 2px;/.test(css), 'msg-mark is not the 2px hairline box');
+    assert.ok(/\.empty-mark \{[^}]*border-radius: 2px;/.test(css), 'empty-mark is not the 2px hairline box');
     assert.ok(!/\.msg-mark \{[^}]*font-weight: 700/.test(css), 'msg-mark is still weight 700');
     assert.ok(!/\.empty-mark \{[^}]*font-weight: 700/.test(css), 'empty-mark is still weight 700');
   });
@@ -114,24 +118,5 @@ describe('wave 5 copy: the desk, in plain words', () => {
 
   it('keeps the sidebar empty line short', () => {
     assert.ok(js.includes("'No chats yet. New ones save here.'"), 'the sidebar empty line is not the short version');
-  });
-});
-
-describe('wave 5 visuals: the desk scene, built in code', () => {
-  const js = read('src/app.js');
-  const css = read('styles.css');
-
-  it('draws the night desk in the empty state with flat shapes only', () => {
-    assert.ok(js.includes("scene.className = 'empty-scene';"), 'the empty scene is missing');
-    assert.ok(js.includes('<svg viewBox="0 0 720 160"'), 'the scene svg is missing');
-    const scene = js.slice(js.indexOf("scene.innerHTML ="), js.indexOf('empty.appendChild(scene);'));
-    assert.ok(!/gradient|blur|filter/.test(scene), 'the scene uses a gradient, blur or filter');
-    assert.ok(scene.includes('fill="var(--accent)"'), 'the lamp shade is not lamp amber');
-    assert.ok((scene.match(/var\(--accent\)/g) || []).length === 1, 'the scene uses amber more than once');
-  });
-
-  it('keeps the chrome accent to the send action and the caret only', () => {
-    const uses = [...css.matchAll(/var\(--accent\)/g)].length;
-    assert.equal(uses, 2, `accent is used ${uses} times in the CSS, not 2 (caret and send only)`);
   });
 });

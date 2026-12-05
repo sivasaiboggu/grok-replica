@@ -55,7 +55,7 @@ describe('layout guards', () => {
     // Copy button out of the block.
     assert.ok(css.includes('.chat-scroll { flex: 1; min-width: 0;'));
     assert.ok(css.includes('.msg-body { font-size: 15px; line-height: 1.65; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }')); // wave 5: body type moved from 15.5px onto the 15px scale step
-    assert.ok(css.includes('.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; max-width: 100%; min-width: 0; }'));
+    assert.ok(css.includes('.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; max-width: 100%; min-width: 0; }'));
     assert.ok(/\.code-block pre \{[^}]*overflow-x: auto;[^}]*max-width: 100%;/.test(css));
     assert.ok(css.includes('.code-block-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'));
   });
