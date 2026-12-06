@@ -1,10 +1,9 @@
 # Grok Replica
 
-A study clone of a Grok-style chat app. A night desk as a broadsheet:
-ink blue, Libre Caslon Text headlines, IBM Plex Mono throughout, sharp
-2px corners, a real night-desk photograph with one lamp on, and the
-chat as a paper sheet laid over the desk. It is **not Grok and not
-xAI**, and it says so on every screen.
+A study clone of a Grok-style chat app. First light over the roofs:
+deep teal, Bricolage Grotesque throughout, round 16px corners, a real
+sunrise photograph, and the chat on morning paper. It is **not Grok
+and not xAI**, and it says so on every screen.
 
 Replies come from **Google Gemini**, using your own free API key. The app
 ships with no key and never fakes a reply: without a key it tells you
@@ -63,24 +62,24 @@ That is the only thing needed. No account, no server, no payment.
   `Esc` closes Settings / stops a reply / closes the mobile sidebar.
 - **Dark first, light mode too**, same quality both ways. Mobile drawer
   sidebar at 390px.
-- **Landing page** (`landing.html`): plain words, a working preview
-  (pick a question, send it, and it lands in the real app's composer),
-  three features, an honest FAQ, and a closing call to open the desk.
-- **About page** (`about.html`): the same desk photo, a scroll film in
-  plain JavaScript (the camera moves into the lamp, the night deepens,
-  a line draws itself from the lamp to the book), a switch that turns
-  the lamp glow off and on, and three plain chapters about what the
-  app is.
-- **Lamp glow** (`src/lamp-glow.js`): the desk photo is lit by one lamp
-  through a slow, subtle WebGPU shader layer (shaders.com, vendored in
-  `vendor/shaders.bundle.js`, telemetry off): a radial gradient in ink
-  blue plus film grain. Where WebGPU cannot present - headless Chromium
-  on this machine, for one - a CSS radial glow plus SVG grain underneath
-  looks the same, so the photo never loses its light.
+- **Landing page** (`landing.html`): plain words, a two-column hero
+  (words on the left, the real sunrise photograph on the right), a
+  working preview (pick a question, send it, and it lands in the real
+  app's composer), three features, an honest FAQ, and a closing call
+  to start asking.
+- **About page** (`about.html`): the same sunrise photo, a scroll film
+  in plain JavaScript (the camera moves into the window, the light
+  rises, a line draws itself from the window to the desk), a switch
+  that turns the first light off and on, and three plain chapters
+  about what the app is.
+- **First light** (`src/dawn.js`): the sunrise photo carries one thin
+  teal line that climbs to the horizon once, over a soft teal wash and
+  a faint grain. Plain CSS only, no GPU layer, so the light looks the
+  same in every browser, including headless Chromium on this machine.
 - **No AI-slop tells**: no sparkle emoji, no gradient orbs, no
   "seamless / supercharge / elevate" copy. Plain human words throughout.
-  The one gradient in the app is the lamp glow; the one fade is the
-  composer's, from the page background to clear.
+  The two gradients in the app are the dawn wash and the composer's
+  fade, from the page background to clear.
 
 ## Files
 
@@ -100,17 +99,19 @@ That is the only thing needed. No account, no server, no payment.
 | `src/keycheck.js` | Gemini key shape check (warning only, never blocks) |
 | `src/clipboard.js` | Copy that reports real success or failure |
 | `src/share.js` | Chat to Markdown (failed and stopped replies named) |
-| `src/lamp-glow.js` | Desk photo + lamp glow (shaders.com layer over CSS fallback) |
+| `src/dawn.js` | Sunrise photo + first light (plain CSS wash, line, grain) |
 | `src/landing.js` | Landing preview wiring |
-| `src/about.js` | About scroll film + glow switch |
+| `src/about.js` | About scroll film + light switch |
 | `src/app.js` | UI wiring |
-| `vendor/shaders.bundle.js` | Vendored shaders.com 5.0.0 (MIT), WebGPU glow + grain |
 | `tests/*.test.js` | `node --test` suites |
 | `scripts/shots.mjs` | Headless-Chrome screenshots (CDP, file://) |
-| `scripts/wave10-shots.mjs` | Wave 10 verification shots (Playwright, http://) |
+| `scripts/wave11-shots.mjs` | Wave 11 verification shots (CDP, file://, 1440/768/390) |
 | `screenshots/*.png` | Desktop 1280px + mobile 390px, dark + light |
+| `shots/wave11-before/` | Wave 11 before shots (1440/768/390, not committed) |
+| `shots/wave11-after/` | Wave 11 after shots (1440/768/390, not committed) |
 | `docs/redesign/console/` | Redesign report + before/after screenshots |
 | `docs/redesign/wave10/` | Wave 10 redesign report |
+| `docs/redesign/wave11/` | Wave 11 redesign report |
 
 ## Tests
 
@@ -118,7 +119,7 @@ That is the only thing needed. No account, no server, no payment.
 npm test
 ```
 
-**173 tests, 173 pass, 0 fail** - markdown (escaping, code blocks, lists,
+**178 tests, 178 pass, 0 fail** - markdown (escaping, code blocks, lists,
 links, headings, fence languages), store (CRUD, search, persistence
 round-trip, corrupt storage, manual rename kept, delete target, stopped
 flag), Gemini client (SSE parsing incl. split chunks, error mapping
@@ -131,12 +132,12 @@ guard (no emoji, no banned marketing words, affiliation disclaimer
 present), layout guards (viewport, no 100vw, mobile breakpoint,
 all wired ids, chat column applied to #chatRoot, code blocks capped to the
 column with an internally scrolling pre, the model label names the one
-live model, Share button says what it copies), and the Wave 10 guards:
-broadsheet tokens, 2px corners, the real desk photograph with its credit
-and ink-ground fallbacks, the lamp glow (vendored shaders layer, CSS
-fallback, glow switch), the landing page and its preview carry-over, the
-About scroll film and its reduced-motion still, and no em-dashes anywhere
-in the writing.
+live model, Share button says what it copies), and the Wave 11 guards:
+first-light tokens, 16px corners with pill buttons, the real sunrise
+photograph with its credit and teal-ground fallbacks, the first light
+(plain CSS wash, climbing line, grain, light switch), the landing page
+and its preview carry-over, the About scroll film and its reduced-motion
+still, and no em-dashes anywhere in the writing.
 
 The console redesign and the 20 logic fixes from 1 December 2026 are
 written up defect by defect in `docs/redesign/console/README.md`,
@@ -166,36 +167,50 @@ Wave 10 verification found and fixed three more:
    words used theme text, so in light mode they went dark on dark. The
    hero topbar now always uses night colours.
 
+Wave 11 verification found and fixed two more:
+
+7. The preview "New chat" link on the landing page was invisible: its
+   dark text lost to `.landing a`, which sets links to inherit, so the
+   words vanished into the filled-paper pill. The rule is now
+   `.mini-side .mini-new`, which beats the inherited colour, and a test
+   pins it.
+8. The dark faint grey and the dark danger red sat just under WCAG AA
+   on the surface tone (4.36:1 and 4.49:1), and the "Ctrl K" hint at
+   0.6 opacity read 4.37:1 on the filled-paper button. Faint is now
+   #8A968D, danger is #F4706A, and the hint sits at 0.75 opacity.
+
 ## Screenshots
 
-Wave 10 shots are rendered by `scripts/wave10-shots.mjs` (Playwright
-over `http://`, so module scripts load), zero horizontal overflow at
-1440px, 768px and 390px (measured in the script, `overflowX: false`),
-dark and light, landing + empty state + sample chat + About film
-checkpoints. The shots live in `.scratch/shots/` and are not committed.
+Wave 11 shots are rendered by `scripts/wave11-shots.mjs` (CDP over
+`file://`), zero horizontal overflow at 1440px, 768px and 390px
+(measured in the script, `overflowX: false`), dark and light, landing +
+empty state + sample chat + About film checkpoints. The shots live in
+`shots/wave11-before/` and `shots/wave11-after/` and are not committed.
 
 The chat screenshots use a sample conversation seeded by the shot script
 only (titled "Sample chat"); the app itself contains no sample data.
 
 Note: headless Chrome on this machine cannot reach external HTTPS, so
 the Google Fonts and the Pexels photo do not load in these renders; the
-shots show the fallback fonts and the ink ground with the lamp glow.
-The photo itself was verified by curl (HTTP 200, image/jpeg, 1600x900)
-and the glow composition was verified against a local copy of the photo.
+shots show the fallback fonts and the teal ground with the first light.
+The photo itself was verified by curl (HTTP 200, image/jpeg) and the
+light was verified live in the browser: the line finishes at 38% of the
+plate, the film wash lifts from 0.4 to 0, the route draws fully, and the
+light switch works.
 
 Before/after pairs for the 1 December 2026 console redesign, at 1440,
 768, 390 and 320px, dark and light, are kept with the full report in
 `docs/redesign/console/` (the PNG files stay in the working copy;
 snapshot pushes carry text only).
 
-## Contrast table (WCAG AA, normal text needs 4.5:1, measured 4 Dec 2026)
+## Contrast table (WCAG AA, normal text needs 4.5:1, measured 5 Dec 2026)
 
 | Pair | Light | Dark | Pass |
 | --- | --- | --- | --- |
-| Text on sheet | #1b2436 / #fffdf6, 15.26:1 | #ede8da / #1a2130, 13.15:1 | Yes |
-| Muted on paper | #4c5870 / #f7f3ea, 6.46:1 | #a9b0be / #1a2130, 7.39:1 | Yes |
-| Faint on paper | #5a6575 / #f7f3ea, 5.34:1 | #8a93a6 / #1a2130, 5.22:1 | Yes |
-| Accent on paper | #22427a / #f7f3ea, 8.91:1 | #8aa7d6 / #12161f, 7.39:1 | Yes |
+| Text on sheet | #20302a / #fffdf6, 13.60:1 | #f0ebdd / #182622, 13.17:1 | Yes |
+| Muted on paper | #5a665e / #f8f3e6, 5.42:1 | #a9b3a8 / #101b17, 8.14:1 | Yes |
+| Faint on paper | #5f6a62 / #f8f3e6, 5.09:1 | #8a968d / #101b17, 5.73:1 | Yes |
+| Accent on paper | #0e5a51 / #f8f3e6, 7.29:1 | #7fc4b6 / #101b17, 8.79:1 | Yes |
 
 ## Honest limits
 
@@ -215,32 +230,32 @@ snapshot pushes carry text only).
 - **Chats live in one browser only.** No sync, no account, no server.
   Clearing browser data erases them; "Erase all chats" in Settings does
   the same on purpose.
-- **Fonts come from Google Fonts** (Libre Caslon Text + IBM Plex Mono).
-  Offline they fall back to Georgia and system mono; everything still
-  works.
-- **The desk photograph comes from Pexels** (Yury Rymko, photo 2168382,
-  `images.pexels.com`). If it fails to load, the ink ground and the lamp
-  glow hold the layout and the photo hides itself.
-- **The lamp glow's WebGPU layer does not present in headless Chromium
-  on this machine** (the API succeeds and reports no error, but the
-  canvas stays transparent). The CSS glow plus SVG grain underneath is
-  the visible treatment there; in a real browser the vendored shaders.com
-  layer mounts over it. The full finding is in `docs/redesign/wave10/`.
-- **Pushed to GitHub** (`sivasaiboggu/grok-replica`, `main`). Pages is not
-  enabled yet - Siva must enable it in Settings → Pages.
+- **Fonts come from Google Fonts** (Bricolage Grotesque).
+  Offline it falls back to Avenir Next, Segoe UI and system sans;
+  everything still works.
+- **The sunrise photograph comes from Pexels** (Helder Sato, photo
+  8454560, `images.pexels.com`). If it fails to load, the deep teal
+  ground and the first light hold the layout and the photo hides itself.
+- **The first light is plain CSS, not WebGPU.** There is no GPU layer
+  to fail: the wash, the climbing line and the grain are drawn by the
+  browser in every environment, including headless Chromium here.
+- **Not pushed to GitHub yet.** Wave 11 is committed locally on `main`
+  only, for Siva to look at first. Pages is not enabled yet - Siva must
+  enable it in Settings → Pages.
 
 ## Launch checklist
 
-- [x] Tests 173/173 green
+- [x] Tests 178/178 green
 - [x] Desktop 1440px, tablet 768px + mobile 390px, zero overflow, eyeballed
 - [x] Dark + light, same quality
 - [x] Copy guard clean (no emoji, no clichés, disclaimer present)
 - [x] No dead buttons, no placeholder features
+- [x] Impeccable detect clean (0 findings after 12 fixed or waived)
 - [ ] Siva adds his free Gemini key in Settings and sends one real message
 - [ ] Siva enables Pages on the `grok-replica` repo
 - [ ] Siva tries it on his phone (390px) for real
-- [ ] Siva looks at the chosen desk photo (warm gold lamp, cooled by the
-      ink-blue glow) and says it is the right one
+- [ ] Siva looks at the chosen sunrise photo (first light over the roofs)
+      and says it is the right one
 
 ## Risks
 

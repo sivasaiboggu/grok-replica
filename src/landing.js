@@ -1,7 +1,7 @@
 // Front page for grok-replica: keep the saved theme, light the hero
-// photo with the lamp glow, and wire the preview so a picked question
+// photo with the first light, and wire the preview so a picked question
 // opens in the real app, sitting in the composer, ready to send.
-import { mountLampGlow, hideImageIfBroken } from './lamp-glow.js';
+import { mountDawnLight, hideImageIfBroken } from './dawn.js';
 
 // Keep the page on the theme the app already uses.
 try {
@@ -14,7 +14,7 @@ if (heroPhoto) {
   hideImageIfBroken(heroPhoto.querySelector('img'));
   const host = document.createElement('div');
   heroPhoto.appendChild(host);
-  mountLampGlow(host);
+  mountDawnLight(host);
 }
 
 const input = document.getElementById('miniInput');

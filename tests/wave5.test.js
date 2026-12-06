@@ -1,10 +1,10 @@
 // Grok Replica - wave 5 guards: the unslop polish pass plus the
-// Scrolltide scenic ground. One easing curve, weights at 600 or below,
-// no negative tracking on small text, one icon size and stroke, sharp
-// 2px corners with no pills, desk copy in plain words, and the newest
-// message only entering. Wave 10: the coded night-desk scene is gone,
-// replaced by the real night-desk photograph; its guards live in
-// tests/wave10.test.js.
+// Scrolltide scenic ground. One easing curve, weights at 700 or below,
+// no negative tracking on small text, one icon size and stroke, round
+// 16px corners with pill buttons, morning copy in plain words, and the
+// newest message only entering. Wave 11: the night-desk photograph is
+// gone, replaced by the real sunrise photograph; its guards live in
+// tests/wave11.test.js.
 // Source-level checks, the same style as tests/layout.test.js: the app
 // has no DOM in node.
 // Run: npm test (node --test tests/*.test.js)
@@ -21,7 +21,7 @@ describe('wave 5 motion: one easing curve', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
   it('has exactly one easing token and no other curve', () => {
-    assert.ok(css.includes('--ease: cubic-bezier(0.3, 0, 0.2, 1);'), 'the one ease token is missing');
+    assert.ok(css.includes('--ease: cubic-bezier(0.22, 1, 0.36, 1);'), 'the one ease token is missing');
     assert.ok(!css.includes('--ease-out'), 'a second ease-out token is still there');
     assert.ok(!css.includes('--ease-drawer'), 'the drawer curve is still there');
   });
@@ -47,9 +47,9 @@ describe('wave 5 motion: one easing curve', () => {
 describe('wave 5 type: capped weights, no tight tracking, one scale', () => {
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
-  it('keeps every weight at 700 or below, 600 for the console', () => {
-    // Wave 10: Libre Caslon Text ships 400 and 700 only, so headlines
-    // use the 700 cut. The console stays at 600 or below.
+  it('keeps every weight at 700 or below', () => {
+    // Wave 11: Bricolage Grotesque ships 400 to 700, so headlines use
+    // the 700 cut. Nothing loads an 800 weight.
     const weights = [...css.matchAll(/font-weight:\s*(\d+)/g)].map((m) => Number(m[1]));
     assert.ok(weights.length > 0, 'no font-weight found at all');
     for (const w of weights) assert.ok(w <= 700, `weight ${w} is above the 700 cap`);
@@ -65,10 +65,10 @@ describe('wave 5 type: capped weights, no tight tracking, one scale', () => {
     for (const s of sizes) assert.ok(allowed.has(s), `font size ${s}px is outside the scale`);
   });
 
-  it('loads IBM Plex Mono without the 700 weight', () => {
+  it('loads Bricolage Grotesque without the 800 weight', () => {
     const html = read('index.html');
-    assert.ok(html.includes('family=IBM+Plex+Mono:wght@400;500;600'), 'IBM Plex Mono is not loaded');
-    assert.ok(!html.includes('wght@400;500;600;700'), 'the 700 weight is still loaded');
+    assert.ok(html.includes('family=Bricolage+Grotesque:opsz,wght@12..96,400..700'), 'Bricolage Grotesque is not loaded');
+    assert.ok(!html.includes('400..800'), 'the 800 weight is still loaded');
   });
 });
 
@@ -86,26 +86,31 @@ describe('wave 5 icons: one size, one stroke, one G mark', () => {
   });
 
   it('treats the G mark as one thing in both sizes', () => {
-    assert.ok(/\.msg-mark \{[^}]*border-radius: 2px;/.test(css), 'msg-mark is not the 2px hairline box');
-    assert.ok(/\.empty-mark \{[^}]*border-radius: 2px;/.test(css), 'empty-mark is not the 2px hairline box');
+    assert.ok(/\.msg-mark \{[^}]*border-radius: 50%;/.test(css), 'msg-mark is not the round filled mark');
+    assert.ok(/\.empty-mark \{[^}]*border-radius: 50%;/.test(css), 'empty-mark is not the round filled mark');
+    assert.ok(/\.msg-mark \{[^}]*background: var\(--accent\);/.test(css), 'msg-mark is not filled with the accent');
+    assert.ok(/\.empty-mark \{[^}]*background: var\(--accent\);/.test(css), 'empty-mark is not filled with the accent');
     assert.ok(!/\.msg-mark \{[^}]*font-weight: 700/.test(css), 'msg-mark is still weight 700');
     assert.ok(!/\.empty-mark \{[^}]*font-weight: 700/.test(css), 'empty-mark is still weight 700');
   });
 });
 
-describe('wave 5 details: radius by size, no pills', () => {
+describe('wave 5 details: radius by size, pills for buttons', () => {
   const css = read('styles.css');
 
-  it('has no 999px pill radius anywhere', () => {
-    assert.ok(!css.includes('999px'), 'a pill radius is still in the CSS');
+  it('uses pill buttons and round marks, nothing sharp', () => {
+    assert.ok(css.includes('999px'), 'no pill radius is in the CSS');
+    assert.ok(!/border-radius:\s*2px/.test(css), 'a sharp 2px radius is still in the CSS');
+    assert.ok(/\.btn \{[^}]*border-radius: 999px;/.test(css), 'buttons are not pills');
+    assert.ok(/\.composer-send \{[^}]*border-radius: 50%;/.test(css), 'send is not a round button');
   });
 });
 
-describe('wave 5 copy: the desk, in plain words', () => {
+describe('wave 5 copy: the morning, in plain words', () => {
   const js = read('src/app.js');
 
   it('names the empty state for this product, with no trailing period', () => {
-    assert.ok(js.includes("'<h1>What are you studying tonight</h1>'"), 'the empty headline is not the desk headline');
+    assert.ok(js.includes("'<h1>Ask the question that kept you up</h1>'"), 'the empty headline is not the morning headline');
     assert.ok(!js.includes('Ask anything.'), 'the generic headline is still in the app');
   });
 

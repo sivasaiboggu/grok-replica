@@ -1,61 +1,61 @@
-/* Grok Replica - the night desk as a broadsheet.
-   Ink blue #22427A, Libre Caslon Text headlines, IBM Plex Mono for the
-   console, sharp 2px corners, a real night-desk photograph behind the
-   chat, and the chat itself as a paper sheet over the desk. Steady and
-   deliberate movement on one ease curve. The lamp glow over the photo
-   is ink blue, drawn by the shaders.com engine with a plain CSS layer
-   underneath that looks the same. */
+/* Grok Replica - first light over the roofs.
+   Deep teal #0E5A51, Bricolage Grotesque throughout, round 16px
+   corners, a real sunrise photograph in the empty state, and the chat
+   on morning paper. Light and rising movement on one ease curve. The
+   first light over the photo is plain CSS: a soft teal wash, a thin
+   line that climbs to the horizon once, and a faint grain. No GPU
+   layer, so the look is the same in every browser. */
 :root {
-  --bg: #12161f;
-  --surface: #1a2130;
-  --surface-2: #232c3d;
-  --user-bubble: #232c3d;
-  --border: #2a3448;
-  --border-strong: #3d4a63;
-  --text: #ede8da;
-  --muted: #a9b0be;
-  --faint: #8a93a6;
-  --danger: #ef5350;
-  --accent: #8aa7d6;
-  --accent-hover: #a8bfe3;
-  --on-accent: #12161f;
-  --glow-a: #22427a;
-  --glow-b: #0e1524;
-  --code-bg: #141a26;
-  --overlay: rgba(9, 12, 20, 0.65);
-  --scrim-bg: rgba(9, 12, 20, 0.55);
+  --bg: #101b17;
+  --surface: #182622;
+  --surface-2: #1f2f28;
+  --user-bubble: #1f2f28;
+  --border: #2a3d34;
+  --border-strong: #42584c;
+  --text: #f0ebdd;
+  --muted: #a9b3a8;
+  --faint: #8a968d;
+  --danger: #f4706a;
+  --accent: #7fc4b6;
+  --accent-hover: #9ad4c7;
+  --on-accent: #101b17;
+  --dawn-a: #2e7d6f;
+  --dawn-b: #101b17;
+  --code-bg: #141f1b;
+  --overlay: rgba(16, 27, 23, 0.65);
+  --scrim-bg: rgba(16, 27, 23, 0.55);
   --shadow-drawer: 0 8px 40px rgba(0, 0, 0, 0.5);
-  --radius: 2px;
-  --radius-panel: 2px;
-  --radius-surface: 2px;
-  --radius-code: 2px;
-  --radius-control: 2px;
-  --composer-radius: 2px;
+  --radius: 16px;
+  --radius-panel: 16px;
+  --radius-surface: 16px;
+  --radius-code: 12px;
+  --radius-control: 12px;
+  --composer-radius: 16px;
   --sidebar-w: 280px;
   --column-w: 768px;
-  --ease: cubic-bezier(0.3, 0, 0.2, 1);
-  --font-head: "Libre Caslon Text", Georgia, "Times New Roman", serif;
-  --font-text: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-head: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-text: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 [data-theme="light"] {
-  --bg: #f7f3ea;
+  --bg: #f8f3e6;
   --surface: #fffdf6;
-  --surface-2: #efe9d8;
-  --user-bubble: #efe9d8;
-  --border: #d8d2c2;
-  --border-strong: #b9ae93;
-  --text: #1b2436;
-  --muted: #4c5870;
-  --faint: #5a6575;
+  --surface-2: #f0e9d6;
+  --user-bubble: #e9f0ec;
+  --border: #ddd3ba;
+  --border-strong: #b7ab8d;
+  --text: #20302a;
+  --muted: #5a665e;
+  --faint: #5f6a62;
   --danger: #b42318;
-  --accent: #22427a;
-  --accent-hover: #1a345f;
-  --on-accent: #f7f3ea;
-  --glow-a: #22427a;
-  --glow-b: #0e1524;
-  --code-bg: #efe9d8;
+  --accent: #0e5a51;
+  --accent-hover: #0a463f;
+  --on-accent: #f8f3e6;
+  --dawn-a: #0e5a51;
+  --dawn-b: #12312c;
+  --code-bg: #f0e9d6;
 }
 
 * { box-sizing: border-box; }
@@ -92,12 +92,12 @@ button, [role="button"], .chip {
 }
 input, textarea, select { font: inherit; color: inherit; }
 a { color: inherit; }
-::selection { background: var(--text); color: var(--bg); }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 /* ---------- app shell ---------- */
 .app { display: flex; height: 100dvh; width: 100%; }
 
-/* ---------- sidebar: the desk drawer ---------- */
+/* ---------- sidebar: the drawer ---------- */
 .sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
@@ -118,8 +118,9 @@ a { color: inherit; }
 .wordmark-mark {
   width: 40px;
   height: 40px;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -136,7 +137,7 @@ a { color: inherit; }
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 2px;
+  border-radius: 12px;
   color: var(--muted);
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
@@ -148,7 +149,7 @@ a { color: inherit; }
 .sidebar-foot button:focus-visible,
 textarea:focus-visible, input:focus-visible,
 select:focus-visible, a:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .icon-btn svg { width: 16px; height: 16px; }
@@ -163,7 +164,7 @@ select:focus-visible, a:focus-visible {
   background: var(--text);
   color: var(--bg);
   border: 1px solid var(--text);
-  border-radius: 2px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
   text-align: left;
@@ -174,7 +175,7 @@ select:focus-visible, a:focus-visible {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 12px;
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .sidebar-search { padding: 0 12px 8px; }
@@ -182,7 +183,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 8px 12px;
   font-size: 13px;
   outline: none;
@@ -212,7 +213,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   gap: 8px;
   padding: 10px 8px;
-  border-radius: 2px;
+  border-radius: 12px;
   font-size: 14px;
   text-align: left;
   color: var(--muted);
@@ -222,7 +223,6 @@ select:focus-visible, a:focus-visible {
 .sidebar-item.active {
   background: var(--surface-2);
   color: var(--text);
-  box-shadow: inset 2px 0 0 var(--text);
 }
 .sidebar-item-title {
   flex: 1;
@@ -236,7 +236,7 @@ select:focus-visible, a:focus-visible {
   min-width: 0;
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 4px 8px;
   font-size: 14px;
   outline: none;
@@ -249,7 +249,7 @@ select:focus-visible, a:focus-visible {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 2px;
+  border-radius: 12px;
   color: var(--faint);
 }
 .sidebar-item-actions button svg { width: 16px; height: 16px; }
@@ -270,7 +270,7 @@ select:focus-visible, a:focus-visible {
   gap: 8px;
   width: 100%;
   padding: 8px;
-  border-radius: 2px;
+  border-radius: 12px;
   font-size: 14px;
   color: var(--muted);
   text-align: left;
@@ -289,23 +289,18 @@ select:focus-visible, a:focus-visible {
   flex: 0 0 auto;
 }
 .key-state.ok { color: var(--muted); }
-.key-state.ok::before { background: var(--text); border-color: var(--text); }
+.key-state.ok::before { background: var(--accent); border-color: var(--accent); }
 
-/* ---------- main: the desk, photographed ---------- */
-/* The night desk is a real photograph, full bleed behind the sheet.
-   If the photo fails to load, the ground is the same deep ink blue
-   the lamp glow fades into, so the page still holds. */
+/* ---------- main: morning paper ---------- */
+/* The chat sits on plain morning paper now. The photograph lives in
+   the empty state only, so the working screen stays quiet. */
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   position: relative;
-  background-color: var(--glow-b);
-  background-image: url("https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600");
-  background-size: cover;
-  background-position: center 30%;
-  background-repeat: no-repeat;
+  background: var(--bg);
 }
 
 .topbar {
@@ -321,8 +316,9 @@ select:focus-visible, a:focus-visible {
 .topbar-mark {
   width: 28px;
   height: 28px;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -349,7 +345,7 @@ select:focus-visible, a:focus-visible {
   font-size: 13px;
   color: var(--muted);
   padding: 8px 12px;
-  border-radius: 2px;
+  border-radius: 999px;
   border: 1px solid var(--border);
 }
 .topbar .share-btn svg { width: 16px; height: 16px; }
@@ -357,8 +353,8 @@ select:focus-visible, a:focus-visible {
 /* ---------- chat ---------- */
 .chat-scroll { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
 .chat, #chatRoot { max-width: var(--column-w); margin: 0 auto; padding: 24px 24px 16px; }
-/* The chat is a paper sheet over the desk: one surface panel with a
-   hairline at each side, running the full height of the scroll area. */
+/* The chat is a paper sheet on morning paper: one surface panel with
+   a hairline at each side, running the full height of the scroll area. */
 #chatRoot { background: var(--surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100%; }
 
 .msg { margin: 0 0 20px; min-width: 0; }
@@ -373,7 +369,7 @@ select:focus-visible, a:focus-visible {
   max-width: 85%;
   background: var(--user-bubble);
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 16px;
   padding: 10px 16px;
   font-size: 15px;
   line-height: 1.55;
@@ -381,12 +377,12 @@ select:focus-visible, a:focus-visible {
   word-break: break-word;
 }
 
-/* An assistant reply is a paper sheet on the desk: one surface panel
-   with a head row, the answer, and its actions under a hairline. */
+/* An assistant reply is a paper sheet on morning paper: one surface
+   panel with a head row, the answer, and its actions under a hairline. */
 .msg-assistant {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 16px;
   padding: 20px 20px 16px;
 }
 .msg-assistant .msg-head {
@@ -398,8 +394,9 @@ select:focus-visible, a:focus-visible {
 .msg-mark {
   width: 22px;
   height: 22px;
-  border-radius: 2px;
-  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -433,10 +430,10 @@ select:focus-visible, a:focus-visible {
   font-size: 0.86em;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 0 4px;
 }
-.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; max-width: 100%; min-width: 0; }
+.code-block { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; max-width: 100%; min-width: 0; }
 .code-block-head {
   display: flex;
   align-items: center;
@@ -458,7 +455,7 @@ select:focus-visible, a:focus-visible {
   font-size: 12px;
   color: var(--muted);
   padding: 4px 8px;
-  border-radius: 2px;
+  border-radius: 999px;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .code-block-head button.copied { color: var(--text); }
@@ -490,7 +487,7 @@ select:focus-visible, a:focus-visible {
   font-size: 12px;
   color: var(--faint);
   padding: 6px 10px;
-  border-radius: 2px;
+  border-radius: 999px;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .msg-actions button svg { width: 16px; height: 16px; }
@@ -506,7 +503,7 @@ select:focus-visible, a:focus-visible {
 
 .msg-error {
   border: 1px solid var(--danger);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 12px 16px;
   font-size: 14px;
   line-height: 1.55;
@@ -556,8 +553,9 @@ select:focus-visible, a:focus-visible {
 .empty-mark {
   width: 48px;
   height: 48px;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -570,60 +568,68 @@ select:focus-visible, a:focus-visible {
 .empty p a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Tonight's questions are a numbered list, not a row of chips: each
-   one is a full-width line with its number, a hairline between them,
-   and the question in plain words. */
+   one is a full-width card with its number and the question in plain
+   words. */
 .tonight-list { display: flex; flex-direction: column; margin: 0 0 8px; }
 .tonight-list .chip {
   display: flex;
   align-items: baseline;
   gap: 12px;
   width: 100%;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 2px;
-  padding: 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 14px 16px;
+  margin-bottom: 8px;
   font-size: 14px;
   color: var(--muted);
   text-align: left;
   transition: border-color 150ms var(--ease), color 150ms var(--ease), background-color 150ms var(--ease), transform 120ms var(--ease);
 }
-.tonight-list .chip:last-child { border-bottom: 1px solid var(--border); }
 .tonight-no { font-size: 12px; color: var(--faint); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .tonight-text { flex: 1; min-width: 0; }
 
-/* The desk itself, photographed, not drawn: the same night desk as
-   the page behind the sheet, with the lamp glow over it. It sits
-   below the list with room around it, the quiet end of the empty
-   state. If the photo fails, the plate holds the deep ink ground. */
-.empty-photo { position: relative; margin-top: 48px; border: 1px solid var(--border); overflow: hidden; background: var(--glow-b); aspect-ratio: 16 / 9; }
+/* First light, photographed, not drawn: a real sunrise over the
+   roofs, with the first light over it. It sits below the list with
+   room around it, the quiet end of the empty state. If the photo
+   fails, the plate holds the deep teal ground. */
+.empty-photo { position: relative; margin-top: 48px; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--dawn-b); aspect-ratio: 16 / 9; }
 .empty-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 
-/* ---------- lamp glow ---------- */
-/* The glow host fills its plate. The CSS layer is the radial ink-blue
-   wash plus a faint turbulence grain; the GPU canvas rides over it.
-   When the GPU layer mounts, the host gains lamp-glow-gpu and the CSS
-   layer steps aside, so the two never double up. When the glow is
-   switched off, every layer hides. */
-.lamp-glow { position: absolute; inset: 0; pointer-events: none; }
-.lamp-glow .glow-css {
+/* ---------- first light ---------- */
+/* The light host fills its plate. The wash is a soft teal rise from
+   the bottom of the photo, the grain is faint turbulence, and the
+   line climbs once from the bottom edge to the horizon and rests.
+   Pure CSS, so the look is the same in every browser. When the light
+   is switched off, every layer hides. */
+.dawn-light { position: absolute; inset: 0; pointer-events: none; }
+.dawn-light .dawn-wash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(60% 55% at 70% 30%, color-mix(in srgb, var(--glow-a) 55%, transparent), color-mix(in srgb, var(--glow-b) 55%, transparent) 70%, color-mix(in srgb, var(--glow-b) 75%, transparent));
+  background: linear-gradient(to top, color-mix(in srgb, var(--dawn-a) 42%, transparent), transparent 55%);
 }
-.lamp-glow .glow-grain {
+.dawn-light .dawn-grain {
   position: absolute;
   inset: 0;
-  opacity: 0.5;
+  opacity: 0.35;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
-.lamp-glow .glow-gpu { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
-.lamp-glow-gpu .glow-css, .lamp-glow-gpu .glow-grain { display: none; }
-.lamp-glow-off .glow-css, .lamp-glow-off .glow-grain, .lamp-glow-off .glow-gpu { display: none; }
+.dawn-light .dawn-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 2px;
+  background: var(--accent);
+  animation: dawn-rise 900ms var(--ease) both;
+}
+@keyframes dawn-rise { from { top: 100%; } to { top: 38%; } }
+.dawn-light-off .dawn-wash, .dawn-light-off .dawn-grain, .dawn-light-off .dawn-line { display: none; }
 
 .key-needed {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 16px;
   padding: 20px;
   margin: 0 0 28px;
   font-size: 14px;
@@ -665,9 +671,9 @@ select:focus-visible, a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
   transition: background-color 150ms var(--ease), transform 150ms var(--ease);
@@ -679,9 +685,9 @@ select:focus-visible, a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   border: 1px solid var(--border-strong);
   color: var(--text);
   animation: stop-in 150ms var(--ease);
@@ -703,7 +709,7 @@ select:focus-visible, a:focus-visible {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 999px;
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
@@ -732,7 +738,7 @@ select:focus-visible, a:focus-visible {
   max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 16px;
   padding: 24px;
   animation: msg-in 400ms var(--ease);
 }
@@ -740,8 +746,9 @@ select:focus-visible, a:focus-visible {
 .modal-mark {
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -757,7 +764,7 @@ select:focus-visible, a:focus-visible {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 8px 12px;
   font-size: 14px;
   outline: none;
@@ -772,7 +779,7 @@ select:focus-visible, a:focus-visible {
   margin: 0 0 16px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 12px;
   padding: 12px 16px;
 }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
@@ -794,7 +801,7 @@ select:focus-visible, a:focus-visible {
   color: var(--text);
   font-size: 14px;
   padding: 8px 16px;
-  border-radius: 2px;
+  border-radius: 999px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 280ms var(--ease), transform 280ms var(--ease);
@@ -820,8 +827,8 @@ select:focus-visible, a:focus-visible {
   .topbar .share-btn:hover { color: var(--text); border-color: var(--border-strong); }
   .code-block-head button:hover { color: var(--text); background: var(--surface-2); }
   .msg-actions button:hover { color: var(--text); background: var(--surface); }
-  .chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface); }
-  .tonight-list .chip:hover { border-color: var(--border); border-top-color: var(--border-strong); background: var(--surface); }
+  .chip:hover { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+  .tonight-list .chip:hover { border-color: var(--accent); background: var(--surface-2); }
   .composer-send:hover:not(:disabled) { background: var(--accent-hover); }
   .composer-stop:hover { background: var(--surface-2); }
   .btn:hover { background: var(--surface-2); }
@@ -877,8 +884,10 @@ select:focus-visible, a:focus-visible {
   .stream-caret { animation: none; opacity: 1; }
   .typing-dot { animation: none; opacity: 1; }
   .empty > *, .composer-wrap { animation: none; }
+  .dawn-light .dawn-line { animation: none; top: 38%; }
 }
 
 /* The opening plays once per visit: later empty states open straight
-   onto the desk. Placed last so it beats the staged nth-child rules. */
+   onto the paper. Placed last so it beats the staged nth-child rules. */
 .empty.played > *, .composer-wrap.played { animation: none; }
+.empty.played .dawn-line { animation: none; top: 38%; }

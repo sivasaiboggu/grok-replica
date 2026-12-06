@@ -2,15 +2,16 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<!-- impeccable-disable pulsing-dot: the three dots show live generation state with an accessible name and stop the moment reply text arrives -->
+<!-- impeccable-disable cramped-padding: the film stage is intentionally full bleed so the scene has room to move; the photo plate and the beats sit inside it with room around them -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="About Grok Replica: a study clone for late night questions. One lamp, one question at a time.">
-<meta name="theme-color" content="#12161f">
+<meta name="description" content="About Grok Replica: a study clone for the question that kept you up. First light, one question at a time.">
+<meta name="theme-color" content="#101b17">
 <title>About Grok Replica</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23ede8da' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e5a51'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23f8f3e6' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="about.css">
 </head>
@@ -18,39 +19,39 @@
 <main class="about">
   <header class="about-hero">
     <div class="about-hero-photo" id="heroPhoto" aria-hidden="true">
-      <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
-      <div id="heroGlow"></div>
+      <img src="https://images.pexels.com/photos/8454560/pexels-photo-8454560.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+      <div id="heroLight"></div>
     </div>
     <div class="about-hero-inner">
       <p class="about-eyebrow"><a href="index.html">Grok Replica</a> / About</p>
-      <h1>One lamp, one question at a time</h1>
-      <p class="about-lede">A study clone for the student up late with a question that will not wait till morning. Ask it in your own words, read the answer slowly, and keep going till the problem gives way.</p>
-      <p><a class="btn primary" href="index.html">Back to the desk</a></p>
+      <h1>First light, one question at a time</h1>
+      <p class="about-lede">A study clone for the student who stayed up all night with a question that would not wait. First light is here now. Ask it in your own words, read the answer slowly, and keep going till the problem gives way.</p>
+      <p><a class="btn primary" href="index.html">Back to the app</a></p>
     </div>
   </header>
 
-  <section class="about-film" id="film" aria-label="The night, up close">
+  <section class="about-film" id="film" aria-label="The morning, up close">
     <div class="film-stage">
       <div class="film-photo" id="filmPhoto">
-        <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+        <img src="https://images.pexels.com/photos/8454560/pexels-photo-8454560.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
         <div class="film-wash" id="filmWash" aria-hidden="true"></div>
         <svg class="film-route-svg" viewBox="0 0 160 90" aria-hidden="true">
-          <path id="film-route" d="M112 25 C 93 38, 74 43, 54 52" fill="none" stroke-width="1" />
-          <circle id="film-dot" cx="54" cy="52" r="2.5" />
+          <path id="film-route" d="M84 16 C 72 30, 58 42, 42 58" fill="none" stroke-width="1" />
+          <circle id="film-dot" cx="42" cy="58" r="2.5" />
         </svg>
       </div>
       <div class="film-beats">
-        <p class="film-beat" data-beat="0"><span class="film-beat-no">01</span> The camera moves in, closer to the lamp.</p>
-        <p class="film-beat" data-beat="1"><span class="film-beat-no">02</span> The night deepens around the desk.</p>
-        <p class="film-beat" data-beat="2"><span class="film-beat-no">03</span> A line draws itself from the lamp to the book.</p>
+        <p class="film-beat" data-beat="0"><span class="film-beat-no">01</span> The camera moves in, closer to the window.</p>
+        <p class="film-beat" data-beat="1"><span class="film-beat-no">02</span> The light rises over the roofs.</p>
+        <p class="film-beat" data-beat="2"><span class="film-beat-no">03</span> A line draws itself from the window to the desk.</p>
       </div>
     </div>
   </section>
 
-  <section class="about-glow" aria-label="The lamp glow">
-    <h2>The lamp glow</h2>
-    <p>The light over the photograph is drawn in your browser, a slow pool of ink blue with a faint grain, like a lamp seen across a dark room. Where the browser cannot draw it that way, a plain layer in the same colours takes its place, so the desk always keeps its light.</p>
-    <p><button type="button" class="btn" id="glowToggle" aria-pressed="true">Turn the lamp glow off</button></p>
+  <section class="about-dawn" aria-label="The first light">
+    <h2>The first light</h2>
+    <p>The light over the photograph is drawn in your browser with plain CSS: a soft teal wash, a thin line that climbs to the horizon once, and a faint grain, like first light through a window. It looks the same in every browser, so the morning always keeps its light.</p>
+    <p><button type="button" class="btn" id="lightToggle" aria-pressed="true">Turn the first light off</button></p>
   </section>
 
   <section class="about-story" id="story" aria-label="How a late night question goes">
@@ -58,7 +59,7 @@
       <article class="story-chapter" data-chapter="0">
         <p class="chapter-no">Step one</p>
         <h2>Ask it in your own words</h2>
-        <p>The lamp is on and the page is blank. Type the question as it sits in your head, half formed and all.</p>
+        <p>The light is up and the page is blank. Type the question as it sits in your head, half formed and all.</p>
       </article>
       <article class="story-chapter" data-chapter="1">
         <p class="chapter-no">Step two</p>
@@ -76,12 +77,12 @@
   <section class="about-calm">
     <h2>What it costs</h2>
     <p>Nothing. Replies come from Google Gemini with your own free key, which stays in this browser. Chats live in this browser too, and erasing them removes them for good. Nothing you type leaves this browser except the messages you send to Google.</p>
-    <p><a class="btn primary" href="index.html">Back to the desk</a></p>
+    <p><a class="btn primary" href="index.html">Back to the app</a></p>
   </section>
 
   <footer class="about-foot">
     <p>Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either.</p>
-    <p>Night desk photograph by Yury Rymko on Pexels.</p>
+    <p>Sunrise photograph by Helder Sato on Pexels.</p>
   </footer>
 </main>
 <script type="module" src="src/about.js"></script>

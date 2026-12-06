@@ -10,7 +10,7 @@ import {
 } from './store.js';
 import { streamReply, formatUsage, GeminiError } from './gemini.js';
 import { copyText } from './clipboard.js';
-import { mountLampGlow, DESK_PHOTO, hideImageIfBroken } from './lamp-glow.js';
+import { mountDawnLight, DAWN_PHOTO, hideImageIfBroken } from './dawn.js';
 import { conversationToMarkdown } from './share.js';
 import { looksLikeGeminiKey } from './keycheck.js';
 
@@ -336,7 +336,7 @@ function emptyStateNode() {
   const empty = document.createElement('div');
   empty.className = 'empty';
   // The opening plays once per visit. Later empty states in the same
-  // session open straight onto the desk, with no replayed entrance.
+  // session open straight onto the paper, with no replayed entrance.
   let played = false;
   try { played = sessionStorage.getItem('grok-replica-empty-played') === '1'; } catch (err) { /* stay on the staged entrance */ }
   if (played) {
@@ -348,7 +348,7 @@ function emptyStateNode() {
   const hasKey = Boolean((state.settings.apiKey || '').trim());
   empty.innerHTML =
     '<div class="empty-mark" aria-hidden="true">G</div>' +
-    '<h1>What are you studying tonight</h1>' +
+    '<h1>Ask the question that kept you up</h1>' +
     (hasKey
       ? '<p>Pick one below, or ask it in your own words</p>'
       : '<p>Add your key in <a href="#" id="emptySettingsLink">Settings</a>. It takes a minute and it costs nothing. Then ask away</p>');
@@ -374,23 +374,22 @@ function emptyStateNode() {
     chips.appendChild(chip);
   });
   empty.appendChild(chips);
-  // The desk itself, photographed, not drawn: a real night desk with
-  // one lamp on, the same photo as the page behind the sheet, with the
-  // lamp glow over it. The words above it carry the meaning, so the
-  // photo is decorative and the plate holds the ink ground if the
-  // photo fails to load.
+  // First light, photographed, not drawn: a real sunrise over the
+  // roofs, with the first light over it. The words above it carry the
+  // meaning, so the photo is decorative and the plate holds the deep
+  // teal ground if the photo fails to load.
   const photo = document.createElement('div');
   photo.className = 'empty-photo';
   photo.setAttribute('aria-hidden', 'true');
   const img = document.createElement('img');
-  img.src = DESK_PHOTO.url;
+  img.src = DAWN_PHOTO.url;
   img.alt = '';
   img.loading = 'eager';
   hideImageIfBroken(img);
   photo.appendChild(img);
-  const glowHost = document.createElement('div');
-  photo.appendChild(glowHost);
-  mountLampGlow(glowHost);
+  const lightHost = document.createElement('div');
+  photo.appendChild(lightHost);
+  mountDawnLight(lightHost);
   empty.appendChild(photo);
   const link = empty.querySelector('#emptySettingsLink');
   if (link) link.addEventListener('click', (ev) => { ev.preventDefault(); openSettings(); });
@@ -445,7 +444,7 @@ function scrollToBottom(force = false) {
   if (force || nearBottom) el.scrollTop = el.scrollHeight;
 }
 
-// The streaming caret: one lamp amber block at the end of the live reply body.
+// The streaming caret: one deep teal block at the end of the live reply body.
 // It is re-appended after every token render (rendering replaces the
 // body content) and disappears when the reply is done, because the final
 // render rebuilds the message without it.

@@ -17,8 +17,8 @@ describe('wave 3 streaming caret', () => {
 
   it('styles a block caret at the end of a live reply', () => {
     assert.ok(css.includes('.stream-caret {'));
-    // Wave 4: the caret is ink blue, one of the accent's two uses. Wave 10: the accent is ink blue, not lamp amber.
-    assert.ok(/\.stream-caret \{[^}]*background: var\(--accent\);/.test(css), 'caret is not the lamp amber accent');
+    // Wave 4: the caret is the accent colour. Wave 11: the accent is deep teal, not ink blue or lamp amber.
+    assert.ok(/\.stream-caret \{[^}]*background: var\(--accent\);/.test(css), 'caret is not the deep teal accent');
     assert.ok(/\.stream-caret \{[^}]*animation: caret-blink 1060ms/.test(css), 'caret blink is not a 1060ms cycle');
   });
 
@@ -94,14 +94,13 @@ describe('wave 3 state-change motion', () => {
   });
 
   it('keeps every corner radius on the stated scale', () => {
-    // Wave 10 scale: sharp 2px everywhere, typing dots 50%. The pill
-    // step is gone; nothing is a full pill. The composer radius token
-    // is 2px, the same sharp step.
-    const allowed = new Set(['2px', '50%', 'var(--composer-radius)']);
+    // Wave 11 scale: panels 16px, controls 12px, buttons pill 999px,
+    // marks and dots 50%. Nothing is sharp.
+    const allowed = new Set(['16px', '12px', '999px', '50%', 'var(--composer-radius)']);
     const found = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
     assert.ok(found.length > 0, 'no border-radius found at all');
     for (const value of found) {
-      assert.ok(allowed.has(value), `radius ${value} is outside the scale 2px/50%`);
+      assert.ok(allowed.has(value), `radius ${value} is outside the scale 16/12/999/50%`);
     }
   });
 });

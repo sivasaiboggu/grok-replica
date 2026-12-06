@@ -1,4 +1,5 @@
 screenshots/
+shots/
 !docs/redesign/console/screenshots/
 node_modules/
 .DS_Store

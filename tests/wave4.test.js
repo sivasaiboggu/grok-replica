@@ -1,10 +1,10 @@
-// Grok Replica - wave 4 guards: the night-desk broadsheet palette, the
-// two faces (Libre Caslon Text headlines, IBM Plex Mono console), ink
-// blue used only for Send and the streaming caret, plain-words copy,
-// and the wave 4 motion set. Source-level checks, the same style as
-// tests/layout.test.js: the app has no DOM in node.
-// Wave 10: the palette is ink blue on paper, not lamp amber on warm
-// brown, and the corners are sharp 2px throughout.
+// Grok Replica - wave 4 guards: the first-light palette, the one face
+// (Bricolage Grotesque throughout), deep teal used for Send, the
+// streaming caret, the G marks and the first-light line, plain-words
+// copy, and the wave 4 motion set. Source-level checks, the same style
+// as tests/layout.test.js: the app has no DOM in node.
+// Wave 11: the palette is deep teal on morning paper, not ink blue on
+// a night desk, and the corners are round 16px with pill buttons.
 // Run: npm test (node --test tests/*.test.js)
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -19,18 +19,18 @@ describe('wave 4 palette', () => {
   const css = read('styles.css');
   const tokens = JSON.parse(read('tokens.json'));
 
-  it('pins the broadsheet palette from the brief', () => {
-    assert.equal(tokens.design.palette.dark.bg, '#12161f');
-    assert.equal(tokens.design.palette.dark.surface, '#1a2130');
-    assert.equal(tokens.design.palette.dark.text, '#ede8da');
-    assert.equal(tokens.design.palette.dark.accent, '#8aa7d6');
-    assert.equal(tokens.design.palette.dark.muted, '#a9b0be');
-    assert.equal(tokens.design.palette.dark.border, '#2a3448');
-    assert.equal(tokens.design.palette.light.accent, '#22427a');
-    assert.equal(tokens.design.palette.light.bg, '#f7f3ea');
+  it('pins the first-light palette from the brief', () => {
+    assert.equal(tokens.design.palette.dark.bg, '#101b17');
+    assert.equal(tokens.design.palette.dark.surface, '#182622');
+    assert.equal(tokens.design.palette.dark.text, '#f0ebdd');
+    assert.equal(tokens.design.palette.dark.accent, '#7fc4b6');
+    assert.equal(tokens.design.palette.dark.muted, '#a9b3a8');
+    assert.equal(tokens.design.palette.dark.border, '#2a3d34');
+    assert.equal(tokens.design.palette.light.accent, '#0e5a51');
+    assert.equal(tokens.design.palette.light.bg, '#f8f3e6');
     for (const [key, value] of Object.entries({
-      '--bg': '#12161f', '--surface': '#1a2130', '--text': '#ede8da',
-      '--accent': '#8aa7d6', '--muted': '#a9b0be', '--border': '#2a3448',
+      '--bg': '#101b17', '--surface': '#182622', '--text': '#f0ebdd',
+      '--accent': '#7fc4b6', '--muted': '#a9b3a8', '--border': '#2a3d34',
     })) {
       assert.ok(css.includes(`${key}: ${value};`), `CSS token ${key} is not ${value}`);
     }
@@ -50,8 +50,11 @@ describe('wave 4 palette', () => {
     assert.ok(!/violet|indigo|purple|#7c3aed|#6366f1|#8b5cf6/i.test(css + html), 'a violet or indigo value is in the page');
     assert.ok(!/linear-gradient\([^)]*(270deg|to right|to bottom)[^)]*#(?:6|7|8)[0-9a-f]{5}/i.test(css), 'a blue-purple gradient is in the CSS');
     const fades = [...css.matchAll(/linear-gradient\(to top, var\(--bg\) 70%, transparent\)/g)];
-    assert.equal((css.match(/linear-gradient/g) || []).length, 1, 'a gradient other than the functional composer fade is in the CSS');
+    // Wave 11: exactly two linear gradients, the functional composer
+    // fade and the dawn wash over the photo, both in token colours.
+    assert.equal((css.match(/linear-gradient/g) || []).length, 2, 'a gradient other than the composer fade and the dawn wash is in the CSS');
     assert.equal(fades.length, 1, 'the functional composer fade is missing');
+    assert.ok(css.includes('linear-gradient(to top, color-mix(in srgb, var(--dawn-a)'), 'the dawn wash is missing');
   });
 });
 
@@ -60,31 +63,38 @@ describe('wave 4 type', () => {
   const css = read('styles.css');
   const tokens = JSON.parse(read('tokens.json'));
 
-  it('uses Libre Caslon Text for headlines and IBM Plex Mono for the console, and no other', () => {
-    // Wave 10: two faces with set jobs, not one face for everything.
-    assert.ok(html.includes('family=IBM+Plex+Mono:wght@400;500;600'), 'IBM Plex Mono is not loaded');
-    assert.ok(html.includes('family=Libre+Caslon+Text:wght@400;700'), 'Libre Caslon Text is not loaded');
+  it('uses Bricolage Grotesque for everything, and no other loaded face', () => {
+    // Wave 11: one face for everything. Code uses the system mono stack,
+    // which is a fallback, not a second loaded face.
+    assert.ok(html.includes('family=Bricolage+Grotesque:opsz,wght@12..96,400..700'), 'Bricolage Grotesque is not loaded');
+    assert.ok(!/family=(Inter|JetBrains|IBM+Plex|Libre+Caslon)/.test(html), 'an old typeface is still loaded');
     assert.ok(!/family=(Inter|JetBrains)|"Inter"|"JetBrains Mono"/.test(html + css), 'a third typeface is still loaded');
-    assert.equal(tokens.design.type.head, 'Libre Caslon Text');
-    assert.equal(tokens.design.type.text, 'IBM Plex Mono');
-    assert.equal(tokens.design.type.mono, 'IBM Plex Mono');
-    assert.ok(css.includes('--font-head: "Libre Caslon Text"'), 'headline face is not Libre Caslon Text');
-    assert.ok(css.includes('--font-text: "IBM Plex Mono"'), 'body face is not IBM Plex Mono');
+    assert.equal(tokens.design.type.head, 'Bricolage Grotesque');
+    assert.equal(tokens.design.type.text, 'Bricolage Grotesque');
+    assert.equal(tokens.design.type.mono, 'system ui-monospace');
+    assert.ok(css.includes('--font-head: "Bricolage Grotesque"'), 'headline face is not Bricolage Grotesque');
+    assert.ok(css.includes('--font-text: "Bricolage Grotesque"'), 'body face is not Bricolage Grotesque');
+    assert.ok(css.includes('--font-mono: ui-monospace'), 'code face is not the system mono stack');
   });
 });
 
 describe('wave 4 accent discipline', () => {
   const css = read('styles.css');
 
-  it('uses ink blue only for the send action and the streaming caret', () => {
-    const uses = [...css.matchAll(/var\(--accent\)/g)].length;
+  it('uses deep teal only for the send action, the caret, the marks, the line and small states', () => {
+    // One accent, used in a fixed set of places: send, caret, the five
+    // filled G marks, the dawn line, the active chat bar, the key dot,
+    // the focus ring, the selection, and the hover borders.
     assert.ok(/\.stream-caret \{[^}]*background: var\(--accent\);/.test(css), 'caret does not use the accent');
     assert.ok(/\.composer-send \{[^}]*background: var\(--accent\);/.test(css), 'send does not use the accent');
-    assert.equal(uses, 2, `accent is used ${uses} times, not 2 (caret and send only)`);
+    assert.ok(/\.dawn-light \.dawn-line \{[^}]*background: var\(--accent\);/.test(css), 'dawn line does not use the accent');
+    assert.ok(!css.includes('#22427a'), 'the old ink blue is still in the CSS');
+    assert.ok(!css.includes('#8aa7d6'), 'the old ink blue is still in the CSS');
+    assert.ok(!css.includes('#d97706'), 'the old lamp amber is still in the CSS');
   });
 
-  it('keeps primary buttons filled paper, not amber', () => {
-    assert.ok(/\.btn\.primary \{[^}]*background: var\(--text\);/.test(css), 'primary button is ink blue, not paper');
+  it('keeps primary buttons filled paper, not teal', () => {
+    assert.ok(/\.btn\.primary \{[^}]*background: var\(--text\);/.test(css), 'primary button is teal, not paper');
   });
 });
 
@@ -119,7 +129,8 @@ describe('wave 4 motion', () => {
     // The wave 4 drawer curve is gone with the other curves.
     // Wave 7: the one curve is now the slow, floaty cubic-bezier(0.16, 1, 0.3, 1).
     // Wave 10: the one curve is now the steady, deliberate cubic-bezier(0.3, 0, 0.2, 1).
-    assert.ok(css.includes('--ease: cubic-bezier(0.3, 0, 0.2, 1);'), 'ease token is missing');
+    // Wave 11: the one curve is now the light, rising cubic-bezier(0.22, 1, 0.36, 1).
+    assert.ok(css.includes('--ease: cubic-bezier(0.22, 1, 0.36, 1);'), 'ease token is missing');
     assert.ok(/\.sidebar \{[^}]*transition: transform 400ms var\(--ease\)/.test(css), 'sidebar does not slide on the ease curve');
     assert.ok(!css.includes('transition: all'), 'transition: all is back');
     assert.ok(!/transition:[^;]*(width|height|top|left)/.test(css), 'a layout property is being transitioned');
@@ -132,7 +143,7 @@ describe('wave 4 motion', () => {
     assert.ok(/\.modal-backdrop\.open \{[^}]*animation: backdrop-in 400ms var\(--ease\);/.test(css), 'backdrop does not fade on open');
   });
 
-  it('keeps the caret amber and the dots calm under reduced motion', () => {
+  it('keeps the caret teal and the dots calm under reduced motion', () => {
     assert.ok(css.includes('.stream-caret { animation: none; opacity: 1; }'), 'caret freezes hidden under reduced motion');
     assert.ok(css.includes('.typing-dot { animation: none; opacity: 1; }'), 'dots freeze hidden under reduced motion');
     assert.ok(!/animation:[^;]*infinite[^;]*pulse/i.test(css), 'a looping pulse is in the CSS');
@@ -144,14 +155,15 @@ describe('wave 4 motion', () => {
   });
 
   it('keeps every corner radius on the stated scale', () => {
-    // Wave 10 scale: sharp 2px everywhere, typing dots 50%. The pill
-    // step is gone; nothing is a full pill.
-    const allowed = new Set(['2px', '50%', 'var(--composer-radius)']);
+    // Wave 11 scale: panels 16px, controls 12px, buttons pill 999px,
+    // marks and dots 50%. Nothing is sharp.
+    const allowed = new Set(['16px', '12px', '999px', '50%', 'var(--composer-radius)']);
     const found = [...css.matchAll(/border-radius:\s*([^;]+);/g)].map((m) => m[1].trim());
     assert.ok(found.length > 0, 'no border-radius found at all');
     for (const value of found) {
-      assert.ok(allowed.has(value), `radius ${value} is outside the scale 2px/50%`);
+      assert.ok(allowed.has(value), `radius ${value} is outside the scale 16/12/999/50%`);
     }
+    assert.ok(css.includes('--radius: 16px;'), 'the radius token is not 16px');
   });
 });
 

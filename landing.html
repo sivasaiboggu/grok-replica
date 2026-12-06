@@ -2,24 +2,22 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<!-- impeccable-disable pulsing-dot: the three dots show live generation state with an accessible name and stop the moment reply text arrives -->
+<!-- impeccable-disable kicker-above-heading: the eyebrow is the affiliation disclaimer, not decoration; it says plainly this is a study clone, not the real Grok, above the fold -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app for late-night questions. Your own free API key, your own browser, nothing faked. Not affiliated with xAI.">
-<meta name="theme-color" content="#12161f">
-<title>Grok Replica - a study clone for late-night questions</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23ede8da' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Grok Replica - a study clone of a Grok-style chat app for the question that kept you up. Your own free API key, your own browser, nothing faked. Not affiliated with xAI.">
+<meta name="theme-color" content="#101b17">
+<title>Grok Replica - a study clone for the question that kept you up</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e5a51'/%3E%3Ctext x='16' y='22' font-family='Georgia, serif' font-size='17' font-weight='700' fill='%23f8f3e6' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="landing.css">
 </head>
 <body>
 <main class="landing">
   <header class="hero" id="top">
-    <div class="hero-photo" id="heroPhoto" aria-hidden="true">
-      <img src="https://images.pexels.com/photos/2168382/pexels-photo-2168382.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
-    </div>
     <div class="hero-top">
       <a class="wordmark" href="index.html">
         <span class="wordmark-mark" aria-hidden="true">G</span>
@@ -34,24 +32,28 @@
         <a href="about.html">About</a>
       </nav>
     </div>
-    <div class="hero-sheet">
-      <p class="hero-eyebrow">A study clone, not the real Grok</p>
-      <h1>What are you studying tonight</h1>
-      <p class="hero-lede">A quiet desk for the question that will not wait till morning. Ask it in your own words, read the answer slowly, and keep going till it gives way.</p>
-      <p class="hero-cta">
-        <a class="btn primary" href="index.html">Open the desk</a>
-        <a class="btn" href="about.html">Read about it</a>
-      </p>
-      <p class="hero-note">Free to use. Replies come from Google Gemini with your own free key, which stays in this browser.</p>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">A study clone, not the real Grok</p>
+        <h1>Ask the question that kept you up</h1>
+        <p class="hero-lede">First light over the roofs, and the question from last night still waiting. Ask it in your own words, read the answer slowly, and keep going till it gives way.</p>
+        <p class="hero-cta">
+          <a class="btn primary" href="index.html">Start asking</a>
+          <a class="btn" href="about.html">Read about it</a>
+        </p>
+        <p class="hero-note">Free to use. Replies come from Google Gemini with your own free key, which stays in this browser.</p>
+      </div>
+      <div class="hero-photo" id="heroPhoto" aria-hidden="true">
+        <img src="https://images.pexels.com/photos/8454560/pexels-photo-8454560.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="">
+      </div>
     </div>
-    <p class="hero-credit">Night desk photograph by Yury Rymko on Pexels.</p>
   </header>
 
   <section class="preview" id="preview" aria-label="Preview of the desk">
     <div class="section-head">
       <p class="section-no">01</p>
       <h2>Try the shape of it</h2>
-      <p>This is a preview of the desk, not a working chat. Pick a question and it opens in the real app, sitting in the composer, ready to send. Nothing here answers for you.</p>
+      <p>This is a preview of the app, not a working chat. Pick a question and it opens in the real app, sitting in the composer, ready to send. Nothing here answers for you.</p>
     </div>
     <div class="mini" aria-label="Preview of the Grok Replica app">
       <div class="mini-side">
@@ -128,16 +130,16 @@
     </div>
   </section>
 
-  <section class="closing" aria-label="Open the desk">
+  <section class="closing" aria-label="Start asking">
     <p class="section-no">04</p>
-    <h2>One lamp, one question at a time</h2>
-    <p>The desk is set. Bring the question.</p>
-    <p><a class="btn primary" href="index.html">Open the desk</a></p>
+    <h2>First light, one question at a time</h2>
+    <p>The morning is here. Bring the question.</p>
+    <p><a class="btn primary" href="index.html">Start asking</a></p>
   </section>
 
   <footer class="landing-foot">
     <p>Grok Replica is a study clone built to learn how a minimal chat app is put together. It is not Grok, not xAI, and not affiliated with either.</p>
-    <p>Night desk photograph by Yury Rymko on Pexels. The light over the photo is drawn in your browser; where that is not possible, a plain layer in the same colours takes its place.</p>
+    <p>Sunrise photograph by Helder Sato on Pexels. The light over the photo is drawn in your browser with plain CSS, so it looks the same everywhere.</p>
   </footer>
 </main>
 <script type="module" src="src/landing.js"></script>
